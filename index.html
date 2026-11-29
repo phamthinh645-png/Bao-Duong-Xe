@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Sổ Bảo Dưỡng Xe</title>
+  <title>Sổ Bảo Dưỡng & Đồng Bộ Đám Mây 4.9</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -105,7 +105,6 @@
       font-size: 14px; color: var(--muted); pointer-events: none;
     }
 
-    /* Bottom Cost Card */
     .cost-banner {
       background: var(--card); border: 1.5px solid #cbd5e1; border-radius: 12px;
       padding: 12px 14px; margin-top: 12px; display: flex; justify-content: space-between;
@@ -122,7 +121,6 @@
     .cost-right strong { display: block; color: #16a34a; font-size: 15.5px; white-space: nowrap; }
     .cost-hint { font-size: 11px; color: var(--primary); font-weight: 600; }
 
-    /* Cost Breakdown Table inside Modal */
     .cost-table-wrap { max-height: 55vh; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; }
     .cost-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
     .cost-table th {
@@ -140,7 +138,7 @@
     }
 
     .card {
-      background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 10px;
+      background: var(--card); border-radius: 12px; padding: 13px 14px; margin-bottom: 10px;
       border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04);
       border-left: 5px solid var(--ok);
     }
@@ -148,19 +146,23 @@
     .card.danger { border-left-color: var(--danger); background: #fef2f2; }
     .card.no-cycle { border-left-color: var(--track); }
 
-    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .card-title { font-weight: 700; font-size: 15px; margin: 0 0 3px 0; }
-    .card-note { font-size: 12px; color: var(--muted); margin: 0 0 4px 0; }
+    /* Tối ưu bố cục phần đầu thẻ để không tạo khoảng trống bên phải */
+    .card-top-row {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px;
+    }
+    .card-title { font-weight: 700; font-size: 15px; margin: 0; line-height: 1.3; }
+    .card-sub-full { width: 100%; }
+    .card-note { font-size: 12px; color: var(--muted); margin: 3px 0 0 0; }
     .cycle-tag {
       display: inline-block; font-size: 11px; background: #eff6ff; color: #1d4ed8;
-      padding: 2px 7px; border-radius: 6px; margin-right: 4px; margin-top: 2px; font-weight: 600;
+      padding: 2px 7px; border-radius: 6px; margin-top: 3px; font-weight: 600;
     }
     .last-brand-tag {
-      display: inline-block; font-size: 11.5px; background: #f1f5f9; color: #334155;
-      padding: 2px 8px; border-radius: 6px; margin-top: 4px; font-weight: 500;
+      display: block; width: 100%; font-size: 11.5px; background: #f1f5f9; color: #334155;
+      padding: 4px 8px; border-radius: 6px; margin-top: 5px; font-weight: 500;
     }
     .status-pill {
-      font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 99px; white-space: nowrap; text-align: right;
+      font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 99px; white-space: nowrap; flex-shrink: 0;
     }
     .status-ok { background: #dcfce7; color: var(--ok); }
     .status-warn { background: #fef3c7; color: var(--warn); }
@@ -169,24 +171,25 @@
 
     .forecast-box {
       background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px;
-      padding: 6px 10px; font-size: 12px; color: #334155; margin: 8px 0;
-      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 6px 10px; font-size: 11.5px; color: #334155; margin: 7px 0;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
     }
+    .forecast-text { flex: 1; min-width: 0; }
     .card.danger .forecast-box { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
     .card.warn .forecast-box { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
 
-    .cal-group { display: inline-flex; align-items: center; gap: 4px; }
+    .cal-group { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .btn-cal {
       background: #fff; border: 1px solid #cbd5e1; color: #0f172a; border-radius: 6px;
-      padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
     .btn-cal.synced { background: #dcfce7; border-color: #86efac; color: #166534; cursor: default; }
     .btn-cal-del {
       background: #fee2e2; border: 1px solid #fca5a5; color: #dc2626; border-radius: 6px;
-      padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      padding: 4px 7px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
 
-    .progress-bg { background: #e2e8f0; height: 7px; border-radius: 99px; overflow: hidden; margin: 8px 0; position: relative; }
+    .progress-bg { background: #e2e8f0; height: 7px; border-radius: 99px; overflow: hidden; margin: 7px 0; position: relative; }
     .progress-fill { height: 100%; background: var(--ok); transition: width 0.3s; }
     .progress-min-mark {
       position: absolute; top: 0; bottom: 0; width: 2px; background: #0f172a; opacity: 0.45; z-index: 2;
@@ -194,7 +197,7 @@
     .card.warn .progress-fill { background: var(--warn); }
     .card.danger .progress-fill { background: var(--danger); }
 
-    .meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin: 8px 0 10px 0; flex-wrap: wrap; gap: 4px; }
+    .meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin: 6px 0 9px 0; flex-wrap: wrap; gap: 4px; }
     .actions { display: flex; gap: 5px; align-items: center; }
     .btn {
       flex: 1; padding: 8px 5px; border-radius: 8px; border: 1px solid var(--border);
@@ -763,7 +766,6 @@
     return base;
   }
 
-  // Nhận diện các mục thường tự làm tại nhà (vệ sinh sên, tăng sên, rửa xe...)
   function isLikelyDiyPart(partName) {
     const n = (partName || '').toLowerCase();
     return n.includes('vệ sinh') || n.includes('dưỡng sên') || n.includes('tăng sên') || n.includes('tra dầu');
@@ -1207,7 +1209,6 @@
     document.getElementById('costSummaryModal').classList.add('active');
   }
 
-  // --- Toggle Làm Tại Nhà (Không tính tiền) ---
   function toggleDiyPrice(isDiy) {
     const priceInput = document.getElementById('repPrice');
     if (isDiy) {
@@ -1246,7 +1247,6 @@
     } else {
       document.getElementById('repModalTitle').innerText = `Cập nhật: ${p.name}`;
       const lastHist = (p.history && p.history.length > 0) ? p.history[0] : null;
-      // Mặc định tích sẵn "Làm tại nhà" cho mục vệ sinh/tăng sên hoặc nếu lần trước làm tại nhà
       const defaultDiy = lastHist ? !!lastHist.isDiy : isLikelyDiyPart(p.name);
       diyCheckbox.checked = defaultDiy;
       toggleDiyPrice(defaultDiy);
@@ -1877,13 +1877,13 @@
       if (!p.hasCycle) {
         return `
           <div class="card no-cycle">
-            <div class="card-header">
-              <div>
-                <div class="card-title">${p.name}</div>
-                ${p.note ? `<div class="card-note">${p.note}</div>` : ''}
-                ${lastReplaceTag}
-              </div>
+            <div class="card-top-row">
+              <div class="card-title">${p.name}</div>
               <span class="status-pill status-track">Đã chạy ${p.usedKm.toLocaleString()} km</span>
+            </div>
+            <div class="card-sub-full">
+              ${p.note ? `<div class="card-note">${p.note}</div>` : ''}
+              ${lastReplaceTag}
             </div>
             <div class="meta">
               <span>Lần cuối: ${p.lastOdo.toLocaleString()} km (${formatDateVN(p.lastDate)})</span>
@@ -1907,7 +1907,7 @@
       if (p.hasTimeCycle) {
         cycleBadges.push(p.hasTimeRange ? `${p.mMin} – ${p.mMax} tháng` : `${p.mMin} tháng`);
       }
-      const cycleTagHtml = `<div style="margin-bottom:4px;"><span class="cycle-tag">🔄 Chu kỳ: ${cycleBadges.join(' • ')}</span></div>`;
+      const cycleTagHtml = `<div><span class="cycle-tag">🔄 Chu kỳ: ${cycleBadges.join(' • ')}</span></div>`;
 
       let pillText = '';
       if (p.hasKmCycle && p.kmRemainingToMax <= 0) {
@@ -1936,20 +1936,20 @@
         : '';
 
       if (p.status === 'danger') {
-        forecastText = `<span>⚠️ <strong>Đã vượt mốc tối đa</strong></span>`;
+        forecastText = `<span class="forecast-text">⚠️ <strong>Đã vượt mốc tối đa</strong></span>`;
       } else if ((p.hasKmRange && p.kmRemainingToMin <= 0) || (p.hasTimeRange && p.timeDaysToMin <= 0)) {
         const maxStr = p.bestMaxDate ? p.bestMaxDate.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
-        forecastText = `<span>🟡 <strong>Đang trong khoảng thay</strong>${maxStr ? ` (hạn chót ${maxStr})` : ''}</span>`;
+        forecastText = `<span class="forecast-text">🟡 <strong>Trong khoảng thay</strong>${maxStr ? ` (hạn ${maxStr})` : ''}</span>`;
       } else if (p.bestDueDate) {
         const minStr = p.bestDueDate.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
         const maxStr = (p.bestMaxDate && p.bestMaxDate.getTime() > p.bestDueDate.getTime())
           ? p.bestMaxDate.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })
           : '';
         forecastText = maxStr
-          ? `<span>📅 Dự kiến: <strong>${minStr} – ${maxStr}</strong></span>`
-          : `<span>📅 Dự kiến: <strong>${minStr}</strong> (~${Math.max(0, p.urgencyDays)} ngày)</span>`;
+          ? `<span class="forecast-text">📅 Dự kiến: <strong>${minStr} – ${maxStr}</strong></span>`
+          : `<span class="forecast-text">📅 Dự kiến: <strong>${minStr}</strong> (~${Math.max(0, p.urgencyDays)} ngày)</span>`;
       } else {
-        forecastText = `<span>📅 Nhập mức chạy/ngày để dự báo ngày</span>`;
+        forecastText = `<span class="forecast-text">📅 Nhập km/ngày để dự báo ngày</span>`;
       }
 
       const escapedName = p.name.replace(/'/g, "\\'");
@@ -1986,14 +1986,14 @@
 
       return `
         <div class="card ${p.status}">
-          <div class="card-header">
-            <div>
-              <div class="card-title">${p.name}</div>
-              ${cycleTagHtml}
-              ${p.note ? `<div class="card-note">${p.note}</div>` : ''}
-              ${lastReplaceTag}
-            </div>
+          <div class="card-top-row">
+            <div class="card-title">${p.name}</div>
             <span class="status-pill ${pillClass}">${pillText}</span>
+          </div>
+          <div class="card-sub-full">
+            ${cycleTagHtml}
+            ${p.note ? `<div class="card-note">${p.note}</div>` : ''}
+            ${lastReplaceTag}
           </div>
           <div class="forecast-box">${forecastText}${calBtnHtml}</div>
           <div class="progress-bg">
