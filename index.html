@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Sổ Bảo Dưỡng & Đồng Bộ Đám Mây 4.7</title>
+  <title>Sổ Bảo Dưỡng & Đồng Bộ Đám Mây 4.8</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -132,6 +132,7 @@
     .cost-table td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
     .cost-table tr:last-child td { border-bottom: none; }
     .cost-table .col-price { text-align: right; font-weight: 700; color: #16a34a; white-space: nowrap; }
+    .cost-table .col-price.diy { color: #0284c7; font-weight: 600; }
     .cost-table-total {
       display: flex; justify-content: space-between; align-items: center;
       background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px;
@@ -245,6 +246,7 @@
     .hist-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
     .hist-brand { font-weight: 700; font-size: 14px; color: #0f172a; }
     .hist-price { font-weight: 700; font-size: 13.5px; color: #16a34a; }
+    .hist-price.diy { color: #0284c7; font-size: 12.5px; }
     .hist-sub { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
     .hist-note { font-size: 12px; color: #475569; margin-top: 5px; background: #f8fafc; padding: 4px 8px; border-radius: 6px; }
     .hist-actions { display: flex; gap: 14px; margin-top: 8px; }
@@ -277,6 +279,17 @@
     .form-group label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; color: #334155; }
     .form-group input, .form-group select {
       width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px;
+    }
+    .form-group input:disabled {
+      background: #f1f5f9; color: #64748b; cursor: not-allowed;
+    }
+    .diy-toggle-box {
+      background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 12px;
+    }
+    .diy-toggle-box label {
+      display: flex; align-items: center; gap: 8px; margin: 0; cursor: pointer;
+      font-size: 13px; font-weight: 700; color: #1d4ed8;
     }
     .form-hint { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
     .price-input { font-weight: 700; color: #16a34a; letter-spacing: 0.3px; }
@@ -359,7 +372,6 @@
 
   <div id="partsList"></div>
 
-  <!-- Mục Tổng chi phí đặt dưới cuối cùng, bấm vào để xem bảng chi tiết -->
   <div class="cost-banner" onclick="openCostSummaryModal()">
     <div class="cost-left" onclick="event.stopPropagation()">
       <span>💰 Chi phí:</span>
@@ -450,27 +462,35 @@
     <h2 id="repModalTitle">Ghi nhận thay mới</h2>
     <input type="hidden" id="repPartId" />
     <input type="hidden" id="repHistId" />
+
+    <div class="diy-toggle-box">
+      <label>
+        <input type="checkbox" id="repIsDiy" style="width:auto;" onchange="toggleDiyPrice(this.checked)" />
+        🏠 Làm tại nhà (Không tính tiền)
+      </label>
+    </div>
+
     <div class="form-group">
-      <label>Tên hãng / Loại phụ tùng đã thay</label>
-      <input type="text" id="repBrand" placeholder="VD: Motul 300V, Dunlop TT902, Michelin..." />
+      <label>Tên hãng / Dung dịch / Phụ tùng sử dụng</label>
+      <input type="text" id="repBrand" placeholder="VD: Chai dưỡng sên Motul C2, Dunlop TT902..." />
     </div>
     <div class="form-row">
       <div class="form-group">
         <label>Giá tiền (VNĐ)</label>
-        <input type="text" id="repPrice" class="price-input" inputmode="numeric" placeholder="VD: 1.820.000" oninput="formatPriceInput(this)" />
+        <input type="text" id="repPrice" class="price-input" inputmode="numeric" placeholder="VD: 250.000" oninput="formatPriceInput(this)" />
       </div>
       <div class="form-group">
-        <label>Ngày thay</label>
+        <label>Ngày thực hiện</label>
         <input type="date" id="repDate" />
       </div>
     </div>
     <div class="form-group">
-      <label>Số ODO lúc thay (km)</label>
+      <label>Số ODO lúc thực hiện (km)</label>
       <input type="number" id="repOdo" inputmode="numeric" />
     </div>
     <div class="form-group">
-      <label>Ghi chú thêm (Tiệm sửa, gara, bảo hành...)</label>
-      <input type="text" id="repNote" placeholder="VD: Thay tại hãng, bao công lắp" />
+      <label>Ghi chú thêm (Tiệm sửa, bảo hành...)</label>
+      <input type="text" id="repNote" placeholder="VD: Tự vệ sinh tại nhà bằng bàn chải chuyên dụng" />
     </div>
     <div class="modal-actions">
       <button class="btn" onclick="closeModals()">Hủy</button>
@@ -482,9 +502,9 @@
 <!-- Modal Xem Lịch Sử Từng Món -->
 <div class="modal" id="historyModal">
   <div class="modal-content">
-    <h2 id="histModalTitle">Lịch sử thay thế</h2>
+    <h2 id="histModalTitle">Lịch sử thay thế / bảo dưỡng</h2>
     <div class="hist-summary">
-      <span>Số lần thay: <strong id="histCount">0</strong></span>
+      <span>Số lần: <strong id="histCount">0</strong></span>
       <span>Tổng tiền: <strong id="histTotalCost" style="color:var(--ok);">0 đ</strong></span>
     </div>
     <div class="hist-list" id="histListContainer"></div>
@@ -500,16 +520,16 @@
     <h2 id="pModalTitle">Thêm phụ tùng mới</h2>
     <input type="hidden" id="pEditId" />
     <div class="form-group">
-      <label>Tên phụ tùng</label>
-      <input type="text" id="pName" placeholder="VD: Nhớt máy, Vỏ xe, Bình ắc quy..." />
+      <label>Tên phụ tùng / Hạng mục</label>
+      <input type="text" id="pName" placeholder="VD: Vệ sinh sên, Nhớt máy, Vỏ xe..." />
     </div>
     <div class="form-row">
       <div class="form-group">
-        <label>ODO thay gần nhất (km)</label>
+        <label>ODO gần nhất (km)</label>
         <input type="number" id="pLastOdo" inputmode="numeric" />
       </div>
       <div class="form-group">
-        <label>Ngày thay gần nhất</label>
+        <label>Ngày gần nhất</label>
         <input type="date" id="pLastDate" />
       </div>
     </div>
@@ -519,11 +539,11 @@
       <div class="form-row">
         <div class="form-group" style="margin-bottom:0;">
           <label>Từ (km)</label>
-          <input type="number" id="pInterval" inputmode="numeric" placeholder="VD: 2000" />
+          <input type="number" id="pInterval" inputmode="numeric" placeholder="VD: 400" />
         </div>
         <div class="form-group" style="margin-bottom:0;">
           <label>Đến tối đa (km)</label>
-          <input type="number" id="pIntervalMax" inputmode="numeric" placeholder="VD: 2500" />
+          <input type="number" id="pIntervalMax" inputmode="numeric" placeholder="VD: 600" />
         </div>
       </div>
     </div>
@@ -545,7 +565,7 @@
 
     <div class="form-group">
       <label>Ghi chú tiêu chuẩn</label>
-      <input type="text" id="pNote" placeholder="VD: 1.1L - Kiểm tra mực nhớt định kỳ" />
+      <input type="text" id="pNote" placeholder="VD: Xịt dưỡng sau khi đi mưa hoặc rửa xe" />
     </div>
     <div class="modal-actions">
       <button class="btn" onclick="closeModals()">Hủy</button>
@@ -743,13 +763,19 @@
     return base;
   }
 
+  // Nhận diện các mục thường tự làm tại nhà (vệ sinh sên, tăng sên, rửa xe...)
+  function isLikelyDiyPart(partName) {
+    const n = (partName || '').toLowerCase();
+    return n.includes('vệ sinh') || n.includes('dưỡng sên') || n.includes('tăng sên') || n.includes('tra dầu');
+  }
+
   const TEMPLATES = {
     sport: (odo) => {
       const today = getTodayInputDate();
       return [
         { id: '1', sortOrder: 1, name: 'Nhớt máy (Full Synthetic)', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 2000, intervalMax: 2500, intervalMonths: 4, intervalMonthsMax: 6, note: '1.1L - Thay trong khoảng 2.000 - 2.500 km', history: [] },
         { id: '2', sortOrder: 2, name: 'Lọc nhớt', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 4000, intervalMax: 5000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Thay sau mỗi 2 lần thay nhớt', history: [] },
-        { id: '3', sortOrder: 3, name: 'Vệ sinh & dưỡng sên (xích)', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 400, intervalMax: 600, intervalMonths: 0, intervalMonthsMax: 0, note: 'Xịt dưỡng sau khi đi mưa hoặc rửa xe', history: [] },
+        { id: '3', sortOrder: 3, name: 'Vệ sinh & dưỡng sên (xích)', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 400, intervalMax: 600, intervalMonths: 0, intervalMonthsMax: 0, note: 'Tự làm tại nhà - Xịt dưỡng sau khi đi mưa hoặc rửa xe', history: [] },
         { id: '4', sortOrder: 4, name: 'Nhông sên dĩa (NSD)', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 14000, intervalMax: 18000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra độ chùng và độ nhọn răng dĩa', history: [] },
         { id: '5', sortOrder: 5, name: 'Lọc gió động cơ', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 8000, intervalMax: 12000, intervalMonths: 10, intervalMonthsMax: 14, note: 'Không xịt hơi lọc gió tẩm dầu', history: [] },
         { id: '6', sortOrder: 6, name: 'Bugi (Iridium)', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 12000, intervalMax: 16000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra đánh lửa nếu khó đề', history: [] },
@@ -764,7 +790,7 @@
       const today = getTodayInputDate();
       return [
         { id: '1', sortOrder: 1, name: 'Nhớt máy xe số (0.8L)', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 1500, intervalMax: 2000, intervalMonths: 3, intervalMonthsMax: 5, note: 'JASO MA / MA2 - 10W40 hoặc 15W40', history: [] },
-        { id: '2', sortOrder: 2, name: 'Tăng sên & tra dầu xích', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 800, intervalMax: 1200, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra độ chùng sên, tra dầu hộp xích', history: [] },
+        { id: '2', sortOrder: 2, name: 'Tăng sên & tra dầu xích', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 800, intervalMax: 1200, intervalMonths: 0, intervalMonthsMax: 0, note: 'Tự làm tại nhà - Kiểm tra độ chùng sên', history: [] },
         { id: '3', sortOrder: 3, name: 'Nhông sên dĩa (NSD)', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 14000, intervalMax: 18000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Thay cả bộ khi sên giãn hết nấc tăng', history: [] },
         { id: '4', sortOrder: 4, name: 'Lọc gió động cơ', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 7000, intervalMax: 10000, intervalMonths: 10, intervalMonthsMax: 14, note: 'Thay mới khi bám bụi đen', history: [] },
         { id: '5', sortOrder: 5, name: 'Bugi tiêu chuẩn', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 8000, intervalMax: 10000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra đầu sứ và khe hở đánh lửa', history: [] },
@@ -1079,7 +1105,6 @@
     saveAppData();
   }
 
-  // --- Sắp xếp vị trí trong cùng nhóm trạng thái ---
   function movePartInGroup(partId, direction) {
     const v = getActiveVehicle();
     const est = getCurrentEstimatedOdo(v);
@@ -1092,10 +1117,8 @@
     if (targetIdx < 0 || targetIdx >= sorted.length) return;
 
     const targetItem = sorted[targetIdx];
-    // Chỉ cho phép hoán đổi nếu cùng phân loại trạng thái
     if (currentItem.status !== targetItem.status) return;
 
-    // Chuẩn hóa lại số thứ tự sortOrder cho toàn bộ danh sách theo thứ tự hiển thị hiện tại
     sorted.forEach((item, i) => {
       const realPart = v.parts.find(x => x.id === item.id);
       if (realPart) realPart.sortOrder = (i + 1) * 10;
@@ -1112,7 +1135,6 @@
     saveAppData();
   }
 
-  // --- Bảng thống kê chi phí chi tiết khi click vào mục Chi phí ---
   function openCostSummaryModal() {
     const v = getActiveVehicle();
     const selectedYear = document.getElementById('costYearSelect').value || 'all';
@@ -1128,13 +1150,13 @@
             brand: h.brand || 'Không ghi hãng',
             date: h.date || '',
             odo: h.odo || 0,
-            price: Number(h.price) || 0
+            price: Number(h.price) || 0,
+            isDiy: !!h.isDiy || (Number(h.price) === 0 && isLikelyDiyPart(p.name))
           });
         }
       });
     });
 
-    // Sắp xếp từ mới nhất đến cũ nhất
     rows.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.odo - a.odo));
 
     const totalCost = rows.reduce((sum, r) => sum + r.price, 0);
@@ -1143,26 +1165,31 @@
     if (rows.length === 0) {
       container.innerHTML = `<div style="text-align:center; color:#64748b; padding:28px 12px; font-size:13px;">Chưa có dữ liệu thay thế phụ tùng nào trong giai đoạn này.</div>`;
     } else {
-      const tableRowsHtml = rows.map(r => `
-        <tr>
-          <td>
-            <div style="font-weight:700; color:#0f172a;">${r.partName}</div>
-            <div style="font-size:11.5px; color:#64748b;">Hãng: ${r.brand}</div>
-          </td>
-          <td>
-            <div>${formatDateVN(r.date)}</div>
-            <div style="font-size:11px; color:#64748b;">${r.odo.toLocaleString()} km</div>
-          </td>
-          <td class="col-price">${(formatNumberDots(r.price) || '0')} đ</td>
-        </tr>
-      `).join('');
+      const tableRowsHtml = rows.map(r => {
+        const priceCell = r.isDiy && r.price === 0
+          ? `<td class="col-price diy">🏠 Tại nhà (0 đ)</td>`
+          : `<td class="col-price">${(formatNumberDots(r.price) || '0')} đ</td>`;
+        return `
+          <tr>
+            <td>
+              <div style="font-weight:700; color:#0f172a;">${r.partName}</div>
+              <div style="font-size:11.5px; color:#64748b;">Loại: ${r.brand}</div>
+            </td>
+            <td>
+              <div>${formatDateVN(r.date)}</div>
+              <div style="font-size:11px; color:#64748b;">${r.odo.toLocaleString()} km</div>
+            </td>
+            ${priceCell}
+          </tr>
+        `;
+      }).join('');
 
       container.innerHTML = `
         <div class="cost-table-wrap">
           <table class="cost-table">
             <thead>
               <tr>
-                <th>Phụ tùng đã thay</th>
+                <th>Hạng mục / Phụ tùng</th>
                 <th>Thời gian</th>
                 <th style="text-align:right;">Giá tiền</th>
               </tr>
@@ -1171,13 +1198,25 @@
           </table>
         </div>
         <div class="cost-table-total">
-          <span>Tổng cộng (${rows.length} hạng mục):</span>
+          <span>Tổng cộng (${rows.length} lần):</span>
           <strong style="color:#16a34a; font-size:16px;">${(formatNumberDots(totalCost) || '0')} đ</strong>
         </div>
       `;
     }
 
     document.getElementById('costSummaryModal').classList.add('active');
+  }
+
+  // --- Toggle Làm Tại Nhà (Không tính tiền) ---
+  function toggleDiyPrice(isDiy) {
+    const priceInput = document.getElementById('repPrice');
+    if (isDiy) {
+      priceInput.value = '0';
+      priceInput.disabled = true;
+    } else {
+      priceInput.disabled = false;
+      if (priceInput.value === '0') priceInput.value = '';
+    }
   }
 
   function openReplaceModal(partId, histId = null) {
@@ -1189,21 +1228,33 @@
     document.getElementById('repPartId').value = p.id;
     document.getElementById('repHistId').value = histId || '';
 
+    const diyCheckbox = document.getElementById('repIsDiy');
+
     if (histId && p.history) {
       const h = p.history.find(item => item.id === histId);
       if (h) {
         document.getElementById('repModalTitle').innerText = `Sửa lịch sử: ${p.name}`;
+        const isDiy = !!h.isDiy;
+        diyCheckbox.checked = isDiy;
+        toggleDiyPrice(isDiy);
         document.getElementById('repBrand').value = h.brand || '';
-        document.getElementById('repPrice').value = formatNumberDots(h.price);
+        if (!isDiy) document.getElementById('repPrice').value = formatNumberDots(h.price);
         document.getElementById('repDate').value = h.date || getTodayInputDate();
         document.getElementById('repOdo').value = h.odo;
         document.getElementById('repNote').value = h.note || '';
       }
     } else {
-      document.getElementById('repModalTitle').innerText = `Thay mới: ${p.name}`;
+      document.getElementById('repModalTitle').innerText = `Cập nhật: ${p.name}`;
       const lastHist = (p.history && p.history.length > 0) ? p.history[0] : null;
-      document.getElementById('repBrand').value = lastHist ? lastHist.brand : '';
-      document.getElementById('repPrice').value = lastHist ? formatNumberDots(lastHist.price) : '';
+      // Mặc định tích sẵn "Làm tại nhà" cho mục vệ sinh/tăng sên hoặc nếu lần trước làm tại nhà
+      const defaultDiy = lastHist ? !!lastHist.isDiy : isLikelyDiyPart(p.name);
+      diyCheckbox.checked = defaultDiy;
+      toggleDiyPrice(defaultDiy);
+
+      document.getElementById('repBrand').value = lastHist ? lastHist.brand : (defaultDiy ? 'Tự làm tại nhà' : '');
+      if (!defaultDiy) {
+        document.getElementById('repPrice').value = lastHist ? formatNumberDots(lastHist.price) : '';
+      }
       document.getElementById('repDate').value = getTodayInputDate();
       document.getElementById('repOdo').value = est.currentOdo;
       document.getElementById('repNote').value = '';
@@ -1218,8 +1269,9 @@
     const p = v.parts.find(x => x.id === partId);
     if (!p) return;
 
-    const brand = document.getElementById('repBrand').value.trim() || 'Không ghi rõ hãng';
-    const price = parseNumberDots(document.getElementById('repPrice').value);
+    const isDiy = document.getElementById('repIsDiy').checked;
+    const brand = document.getElementById('repBrand').value.trim() || (isDiy ? 'Tự làm tại nhà' : 'Không ghi rõ hãng');
+    const price = isDiy ? 0 : parseNumberDots(document.getElementById('repPrice').value);
     const date = document.getElementById('repDate').value || getTodayInputDate();
     const odo = Math.max(0, parseInt(document.getElementById('repOdo').value, 10) || 0);
     const note = document.getElementById('repNote').value.trim();
@@ -1233,9 +1285,9 @@
 
     if (histId) {
       const idx = p.history.findIndex(item => item.id === histId);
-      if (idx > -1) p.history[idx] = { id: histId, brand, price, date, odo, note };
+      if (idx > -1) p.history[idx] = { id: histId, brand, price, isDiy, date, odo, note };
     } else {
-      p.history.unshift({ id: 'h_' + Date.now(), brand, price, date, odo, note });
+      p.history.unshift({ id: 'h_' + Date.now(), brand, price, isDiy, date, odo, note });
     }
 
     const latestByOdo = [...p.history].sort((a, b) => b.odo - a.odo)[0];
@@ -1262,21 +1314,24 @@
 
     const container = document.getElementById('histListContainer');
     if (p.history.length === 0) {
-      container.innerHTML = `<div style="text-align:center; color:#64748b; padding:24px 8px; font-size:13px;">Chưa có lịch sử thay thế nào được ghi nhận cho món này.</div>`;
+      container.innerHTML = `<div style="text-align:center; color:#64748b; padding:24px 8px; font-size:13px;">Chưa có lịch sử nào được ghi nhận cho mục này.</div>`;
     } else {
       const sortedHist = [...p.history].sort((a, b) => b.odo - a.odo);
       container.innerHTML = sortedHist.map((h, idx) => {
         let lifespanHtml = '';
         if (idx < sortedHist.length - 1) {
           const diff = h.odo - sortedHist[idx + 1].odo;
-          if (diff > 0) lifespanHtml = ` • Đã chạy ${diff.toLocaleString()} km`;
+          if (diff > 0) lifespanHtml = ` • Sau ${diff.toLocaleString()} km`;
         }
-        const priceText = (formatNumberDots(h.price) || '0') + ' đ';
+        const isDiy = !!h.isDiy && (Number(h.price) === 0);
+        const priceHtml = isDiy
+          ? `<span class="hist-price diy">🏠 Tại nhà (0 đ)</span>`
+          : `<span class="hist-price">${(formatNumberDots(h.price) || '0') + ' đ'}</span>`;
         return `
           <div class="hist-item">
             <div class="hist-top">
               <span class="hist-brand">🔧 ${h.brand}</span>
-              <span class="hist-price">${priceText}</span>
+              ${priceHtml}
             </div>
             <div class="hist-sub">
               <span>📅 ${formatDateVN(h.date)}</span>
@@ -1295,7 +1350,7 @@
   }
 
   function deleteHistoryItem(partId, histId) {
-    if (!confirm('Xóa dòng lịch sử này? Mốc bảo dưỡng sẽ tự động lùi về lần thay gần nhất trước đó.')) return;
+    if (!confirm('Xóa dòng lịch sử này? Mốc bảo dưỡng sẽ tự động lùi về lần gần nhất trước đó.')) return;
     const v = getActiveVehicle();
     const p = v.parts.find(x => x.id === partId);
     if (!p) return;
@@ -1675,11 +1730,9 @@
   function getSortedEvaluatedParts(v, est) {
     const statusPriority = { danger: 1, warn: 2, ok: 3 };
     return evaluateParts(v, est).sort((a, b) => {
-      // 1. Nhóm theo phân loại: Quá hạn -> Trong khoảng/Sắp tới -> Ổn định
       if (statusPriority[a.status] !== statusPriority[b.status]) {
         return statusPriority[a.status] - statusPriority[b.status];
       }
-      // 2. Trong cùng phân loại, sắp xếp theo thứ tự người dùng thiết lập (sortOrder)
       if (a.sortOrder !== b.sortOrder) {
         return a.sortOrder - b.sortOrder;
       }
@@ -1802,10 +1855,9 @@
     }
 
     listEl.innerHTML = filteredList.map((p, idx) => {
-      // Kiểm tra có thể di chuyển lên/xuống trong cùng nhóm phân loại hay không
       const prevSameGroup = idx > 0 && filteredList[idx - 1].status === p.status;
       const nextSameGroup = idx < filteredList.length - 1 && filteredList[idx + 1].status === p.status;
-      const showReorderBtns = !query; // Chỉ hiện nút sắp xếp khi không đang gõ tìm kiếm từ khóa
+      const showReorderBtns = !query;
 
       const reorderBtnsHtml = showReorderBtns ? `
         <button class="btn btn-move" onclick="movePartInGroup('${p.id}', -1)" ${prevSameGroup ? '' : 'disabled'} title="Đưa lên trên trong nhóm">▲</button>
@@ -1815,9 +1867,12 @@
       let lastReplaceTag = '';
       if (p.history.length > 0) {
         const latest = [...p.history].sort((a, b) => b.odo - a.odo)[0];
-        const latestPrice = (formatNumberDots(latest.price) || '0') + ' đ';
-        lastReplaceTag = `<div class="last-brand-tag">🏷️ Đang dùng: <strong>${latest.brand}</strong> (${latestPrice} • ${formatDateVN(latest.date)})</div>`;
+        const isDiy = !!latest.isDiy && (Number(latest.price) === 0);
+        const latestPriceLabel = isDiy ? '🏠 Tại nhà • 0 đ' : (formatNumberDots(latest.price) || '0') + ' đ';
+        lastReplaceTag = `<div class="last-brand-tag">🏷️ Gần nhất: <strong>${latest.brand}</strong> (${latestPriceLabel} • ${formatDateVN(latest.date)})</div>`;
       }
+
+      const actionBtnLabel = isLikelyDiyPart(p.name) ? '✓ Đã làm' : '✓ Thay mới';
 
       if (!p.hasCycle) {
         return `
@@ -1831,11 +1886,11 @@
               <span class="status-pill status-track">Đã chạy ${p.usedKm.toLocaleString()} km</span>
             </div>
             <div class="meta">
-              <span>Thay lúc: ${p.lastOdo.toLocaleString()} km (${formatDateVN(p.lastDate)})</span>
+              <span>Lần cuối: ${p.lastOdo.toLocaleString()} km (${formatDateVN(p.lastDate)})</span>
               <span>Theo dõi tự do</span>
             </div>
             <div class="actions">
-              <button class="btn btn-reset" onclick="openReplaceModal('${p.id}')">✓ Thay mới</button>
+              <button class="btn btn-reset" onclick="openReplaceModal('${p.id}')">${actionBtnLabel}</button>
               <button class="btn btn-hist" onclick="openHistoryModal('${p.id}')">📜 (${p.history.length})</button>
               <button class="btn" onclick="openPartModal('${p.id}')">Sửa</button>
               ${reorderBtnsHtml}
@@ -1946,11 +2001,11 @@
             <div class="progress-fill" style="width:${p.pct}%"></div>
           </div>
           <div class="meta">
-            <span>Thay lúc: ${p.lastOdo.toLocaleString()} km</span>
+            <span>Lần cuối: ${p.lastOdo.toLocaleString()} km</span>
             <span>Mốc tiếp: ${nextMilestoneParts.join(' | ')}</span>
           </div>
           <div class="actions">
-            <button class="btn btn-reset" onclick="openReplaceModal('${p.id}')">✓ Thay mới</button>
+            <button class="btn btn-reset" onclick="openReplaceModal('${p.id}')">${actionBtnLabel}</button>
             <button class="btn btn-hist" onclick="openHistoryModal('${p.id}')">📜 (${p.history.length})</button>
             <button class="btn" onclick="openPartModal('${p.id}')">Sửa</button>
             ${reorderBtnsHtml}
