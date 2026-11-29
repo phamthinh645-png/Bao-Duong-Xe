@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Sổ Bảo Dưỡng Xe</title>
+  <title>Sổ Bảo Dưỡng & Đồng Bộ Đám Mây 4.7</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -95,18 +95,6 @@
       padding: 4px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer;
     }
 
-    .cost-banner {
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 8px 12px; margin-bottom: 8px; display: flex; justify-content: space-between;
-      align-items: center; font-size: 12.5px; color: #334155; gap: 8px;
-    }
-    .cost-left { display: flex; align-items: center; gap: 6px; }
-    .year-select {
-      border: 1px solid #cbd5e1; border-radius: 6px; padding: 3px 6px;
-      font-size: 12px; font-weight: 700; background: #f8fafc; color: #0f172a;
-    }
-    .cost-banner strong { color: #0f172a; font-size: 14px; white-space: nowrap; }
-
     .search-box { margin-bottom: 10px; position: relative; }
     .search-input {
       width: 100%; padding: 9px 12px 9px 34px; border: 1px solid var(--border);
@@ -115,6 +103,39 @@
     .search-icon {
       position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
       font-size: 14px; color: var(--muted); pointer-events: none;
+    }
+
+    /* Bottom Cost Card */
+    .cost-banner {
+      background: var(--card); border: 1.5px solid #cbd5e1; border-radius: 12px;
+      padding: 12px 14px; margin-top: 12px; display: flex; justify-content: space-between;
+      align-items: center; font-size: 13px; color: #334155; gap: 8px;
+      cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.05); transition: background 0.15s;
+    }
+    .cost-banner:active { background: #f8fafc; }
+    .cost-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .year-select {
+      border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 8px;
+      font-size: 12.5px; font-weight: 700; background: #f8fafc; color: #0f172a;
+    }
+    .cost-right { text-align: right; }
+    .cost-right strong { display: block; color: #16a34a; font-size: 15.5px; white-space: nowrap; }
+    .cost-hint { font-size: 11px; color: var(--primary); font-weight: 600; }
+
+    /* Cost Breakdown Table inside Modal */
+    .cost-table-wrap { max-height: 55vh; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; }
+    .cost-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
+    .cost-table th {
+      background: #f8fafc; color: #334155; font-weight: 700; padding: 9px 10px;
+      border-bottom: 1px solid var(--border); position: sticky; top: 0;
+    }
+    .cost-table td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+    .cost-table tr:last-child td { border-bottom: none; }
+    .cost-table .col-price { text-align: right; font-weight: 700; color: #16a34a; white-space: nowrap; }
+    .cost-table-total {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px;
+      padding: 10px 12px; margin-top: 10px; font-size: 13.5px;
     }
 
     .card {
@@ -173,15 +194,19 @@
     .card.danger .progress-fill { background: var(--danger); }
 
     .meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin: 8px 0 10px 0; flex-wrap: wrap; gap: 4px; }
-    .actions { display: flex; gap: 6px; }
+    .actions { display: flex; gap: 5px; align-items: center; }
     .btn {
-      flex: 1; padding: 8px 6px; border-radius: 8px; border: 1px solid var(--border);
+      flex: 1; padding: 8px 5px; border-radius: 8px; border: 1px solid var(--border);
       background: #f8fafc; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--text);
       white-space: nowrap;
     }
     .btn-reset { background: var(--primary); color: #fff; border-color: var(--primary); flex: 1.3; }
     .btn-hist { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
-    .btn-del { flex: 0 0 auto; color: var(--danger); padding: 8px 10px; }
+    .btn-del { flex: 0 0 auto; color: var(--danger); padding: 8px 8px; }
+    .btn-move {
+      flex: 0 0 auto; padding: 8px 7px; font-size: 11px; background: #f1f5f9; color: #334155;
+    }
+    .btn-move:disabled { opacity: 0.3; cursor: default; }
 
     .toast {
       position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
@@ -244,7 +269,7 @@
     }
     .modal.active { display: flex; }
     .modal-content {
-      background: #fff; width: 100%; max-width: 440px; border-radius: 16px; padding: 18px;
+      background: #fff; width: 100%; max-width: 460px; border-radius: 16px; padding: 18px;
       max-height: 90vh; overflow-y: auto;
     }
     .modal-content h2 { margin: 0 0 14px 0; font-size: 17px; }
@@ -327,20 +352,24 @@
     <button class="filter-clear" onclick="clearFilter()">Hiện tất cả</button>
   </div>
 
-  <div class="cost-banner">
-    <div class="cost-left">
-      <span>💰 Chi phí:</span>
-      <select id="costYearSelect" class="year-select" onchange="render()"></select>
-    </div>
-    <strong id="totalVehicleCost">0 đ</strong>
-  </div>
-
   <div class="search-box">
     <span class="search-icon">🔍</span>
     <input type="text" id="searchInput" class="search-input" placeholder="Tìm nhanh phụ tùng hoặc tên hãng..." oninput="render()" />
   </div>
 
   <div id="partsList"></div>
+
+  <!-- Mục Tổng chi phí đặt dưới cuối cùng, bấm vào để xem bảng chi tiết -->
+  <div class="cost-banner" onclick="openCostSummaryModal()">
+    <div class="cost-left" onclick="event.stopPropagation()">
+      <span>💰 Chi phí:</span>
+      <select id="costYearSelect" class="year-select" onchange="render()"></select>
+    </div>
+    <div class="cost-right">
+      <strong id="totalVehicleCost">0 đ</strong>
+      <span class="cost-hint">Xem bảng chi tiết ▸</span>
+    </div>
+  </div>
 </div>
 
 <!-- TAB 2: NHẬT KÝ ĐỔ XĂNG -->
@@ -363,6 +392,17 @@
 </div>
 
 <button class="fab" id="mainFab" onclick="handleFabClick()">+ Thêm phụ tùng</button>
+
+<!-- Modal Bảng Tổng Hợp Chi Phí Phụ Tùng Đã Thay -->
+<div class="modal" id="costSummaryModal">
+  <div class="modal-content">
+    <h2 id="costModalTitle">📊 Bảng chi phí phụ tùng đã thay</h2>
+    <div id="costTableContainer"></div>
+    <div class="modal-actions">
+      <button class="btn btn-reset" onclick="closeModals()">Đóng</button>
+    </div>
+  </div>
+</div>
 
 <!-- Modal Kết Nối Google Drive & Calendar -->
 <div class="modal" id="googleCloudModal">
@@ -454,7 +494,7 @@
   </div>
 </div>
 
-<!-- Modal Thêm / Sửa Thông Tin Phụ Tùng (Hỗ trợ chọn khoảng Từ - Đến) -->
+<!-- Modal Thêm / Sửa Thông Tin Phụ Tùng -->
 <div class="modal" id="partModal">
   <div class="modal-content">
     <h2 id="pModalTitle">Thêm phụ tùng mới</h2>
@@ -707,60 +747,60 @@
     sport: (odo) => {
       const today = getTodayInputDate();
       return [
-        { id: '1', name: 'Nhớt máy (Full Synthetic)', lastOdo: odo, lastDate: today, interval: 2000, intervalMax: 2500, intervalMonths: 4, intervalMonthsMax: 6, note: '1.1L - Thay trong khoảng 2.000 - 2.500 km', history: [] },
-        { id: '2', name: 'Lọc nhớt', lastOdo: odo, lastDate: today, interval: 4000, intervalMax: 5000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Thay sau mỗi 2 lần thay nhớt', history: [] },
-        { id: '3', name: 'Vệ sinh & dưỡng sên (xích)', lastOdo: odo, lastDate: today, interval: 400, intervalMax: 600, intervalMonths: 0, intervalMonthsMax: 0, note: 'Xịt dưỡng sau khi đi mưa hoặc rửa xe', history: [] },
-        { id: '4', name: 'Nhông sên dĩa (NSD)', lastOdo: odo, lastDate: today, interval: 14000, intervalMax: 18000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra độ chùng và độ nhọn răng dĩa', history: [] },
-        { id: '5', name: 'Lọc gió động cơ', lastOdo: odo, lastDate: today, interval: 8000, intervalMax: 12000, intervalMonths: 10, intervalMonthsMax: 14, note: 'Không xịt hơi lọc gió tẩm dầu', history: [] },
-        { id: '6', name: 'Bugi (Iridium)', lastOdo: odo, lastDate: today, interval: 12000, intervalMax: 16000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra đánh lửa nếu khó đề', history: [] },
-        { id: '7', name: 'Nước làm mát', lastOdo: odo, lastDate: today, interval: 12000, intervalMax: 15000, intervalMonths: 12, intervalMonthsMax: 18, note: 'Kiểm tra bình phụ thường xuyên', history: [] },
-        { id: '8', name: 'Dầu thắng trước & sau', lastOdo: odo, lastDate: today, interval: 15000, intervalMax: 20000, intervalMonths: 18, intervalMonthsMax: 24, note: 'DOT 4 - Thay định kỳ tránh ngậm nước', history: [] },
-        { id: '9', name: 'Bố thắng trước & sau', lastOdo: odo, lastDate: today, interval: 10000, intervalMax: 14000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra độ dày phíp bố', history: [] },
-        { id: '10', name: 'Vỏ xe (90/80-17 & 120/70-17)', lastOdo: odo, lastDate: today, interval: 18000, intervalMax: 22000, intervalMonths: 30, intervalMonthsMax: 42, note: 'Kiểm tra gai vỏ và áp suất lốp', history: [] },
-        { id: '11', name: 'Chén cổ & Bố nồi', lastOdo: odo, lastDate: today, interval: 22000, intervalMax: 28000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra độ rơ cổ lái, độ bắt côn', history: [] }
+        { id: '1', sortOrder: 1, name: 'Nhớt máy (Full Synthetic)', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 2000, intervalMax: 2500, intervalMonths: 4, intervalMonthsMax: 6, note: '1.1L - Thay trong khoảng 2.000 - 2.500 km', history: [] },
+        { id: '2', sortOrder: 2, name: 'Lọc nhớt', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 4000, intervalMax: 5000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Thay sau mỗi 2 lần thay nhớt', history: [] },
+        { id: '3', sortOrder: 3, name: 'Vệ sinh & dưỡng sên (xích)', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 400, intervalMax: 600, intervalMonths: 0, intervalMonthsMax: 0, note: 'Xịt dưỡng sau khi đi mưa hoặc rửa xe', history: [] },
+        { id: '4', sortOrder: 4, name: 'Nhông sên dĩa (NSD)', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 14000, intervalMax: 18000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra độ chùng và độ nhọn răng dĩa', history: [] },
+        { id: '5', sortOrder: 5, name: 'Lọc gió động cơ', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 8000, intervalMax: 12000, intervalMonths: 10, intervalMonthsMax: 14, note: 'Không xịt hơi lọc gió tẩm dầu', history: [] },
+        { id: '6', sortOrder: 6, name: 'Bugi (Iridium)', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 12000, intervalMax: 16000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra đánh lửa nếu khó đề', history: [] },
+        { id: '7', sortOrder: 7, name: 'Nước làm mát', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 12000, intervalMax: 15000, intervalMonths: 12, intervalMonthsMax: 18, note: 'Kiểm tra bình phụ thường xuyên', history: [] },
+        { id: '8', sortOrder: 8, name: 'Dầu thắng trước & sau', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 15000, intervalMax: 20000, intervalMonths: 18, intervalMonthsMax: 24, note: 'DOT 4 - Thay định kỳ tránh ngậm nước', history: [] },
+        { id: '9', sortOrder: 9, name: 'Bố thắng trước & sau', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 10000, intervalMax: 14000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra độ dày phíp bố', history: [] },
+        { id: '10', sortOrder: 10, name: 'Vỏ xe (90/80-17 & 120/70-17)', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 18000, intervalMax: 22000, intervalMonths: 30, intervalMonthsMax: 42, note: 'Kiểm tra gai vỏ và áp suất lốp', history: [] },
+        { id: '11', sortOrder: 11, name: 'Chén cổ & Bố nồi', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 22000, intervalMax: 28000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra độ rơ cổ lái, độ bắt côn', history: [] }
       ];
     },
     underbone: (odo) => {
       const today = getTodayInputDate();
       return [
-        { id: '1', name: 'Nhớt máy xe số (0.8L)', lastOdo: odo, lastDate: today, interval: 1500, intervalMax: 2000, intervalMonths: 3, intervalMonthsMax: 5, note: 'JASO MA / MA2 - 10W40 hoặc 15W40', history: [] },
-        { id: '2', name: 'Tăng sên & tra dầu xích', lastOdo: odo, lastDate: today, interval: 800, intervalMax: 1200, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra độ chùng sên, tra dầu hộp xích', history: [] },
-        { id: '3', name: 'Nhông sên dĩa (NSD)', lastOdo: odo, lastDate: today, interval: 14000, intervalMax: 18000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Thay cả bộ khi sên giãn hết nấc tăng', history: [] },
-        { id: '4', name: 'Lọc gió động cơ', lastOdo: odo, lastDate: today, interval: 7000, intervalMax: 10000, intervalMonths: 10, intervalMonthsMax: 14, note: 'Thay mới khi bám bụi đen', history: [] },
-        { id: '5', name: 'Bugi tiêu chuẩn', lastOdo: odo, lastDate: today, interval: 8000, intervalMax: 10000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra đầu sứ và khe hở đánh lửa', history: [] },
-        { id: '6', name: 'Bố thắng trước & sau (Đĩa/Đùm)', lastOdo: odo, lastDate: today, interval: 10000, intervalMax: 15000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra vạch báo mòn má phanh', history: [] },
-        { id: '7', name: 'Vỏ & ruột xe trước/sau', lastOdo: odo, lastDate: today, interval: 16000, intervalMax: 20000, intervalMonths: 30, intervalMonthsMax: 42, note: 'Kiểm tra độ mòn gai và áp suất lốp', history: [] },
-        { id: '8', name: 'Bình ắc quy & Bố nồi', lastOdo: odo, lastDate: today, interval: 22000, intervalMax: 28000, intervalMonths: 20, intervalMonthsMax: 28, note: 'Kiểm tra độ bốc khi sang số, độ nhạy đề', history: [] }
+        { id: '1', sortOrder: 1, name: 'Nhớt máy xe số (0.8L)', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 1500, intervalMax: 2000, intervalMonths: 3, intervalMonthsMax: 5, note: 'JASO MA / MA2 - 10W40 hoặc 15W40', history: [] },
+        { id: '2', sortOrder: 2, name: 'Tăng sên & tra dầu xích', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 800, intervalMax: 1200, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra độ chùng sên, tra dầu hộp xích', history: [] },
+        { id: '3', sortOrder: 3, name: 'Nhông sên dĩa (NSD)', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 14000, intervalMax: 18000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Thay cả bộ khi sên giãn hết nấc tăng', history: [] },
+        { id: '4', sortOrder: 4, name: 'Lọc gió động cơ', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 7000, intervalMax: 10000, intervalMonths: 10, intervalMonthsMax: 14, note: 'Thay mới khi bám bụi đen', history: [] },
+        { id: '5', sortOrder: 5, name: 'Bugi tiêu chuẩn', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 8000, intervalMax: 10000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra đầu sứ và khe hở đánh lửa', history: [] },
+        { id: '6', sortOrder: 6, name: 'Bố thắng trước & sau (Đĩa/Đùm)', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 10000, intervalMax: 15000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra vạch báo mòn má phanh', history: [] },
+        { id: '7', sortOrder: 7, name: 'Vỏ & ruột xe trước/sau', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 16000, intervalMax: 20000, intervalMonths: 30, intervalMonthsMax: 42, note: 'Kiểm tra độ mòn gai và áp suất lốp', history: [] },
+        { id: '8', sortOrder: 8, name: 'Bình ắc quy & Bố nồi', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 22000, intervalMax: 28000, intervalMonths: 20, intervalMonthsMax: 28, note: 'Kiểm tra độ bốc khi sang số, độ nhạy đề', history: [] }
       ];
     },
     scooter: (odo) => {
       const today = getTodayInputDate();
       return [
-        { id: '1', name: 'Nhớt máy xe tay ga', lastOdo: odo, lastDate: today, interval: 1500, intervalMax: 2000, intervalMonths: 3, intervalMonthsMax: 5, note: '0.8L - JASO MB', history: [] },
-        { id: '2', name: 'Nhớt hộp số (Nhớt láp)', lastOdo: odo, lastDate: today, interval: 5000, intervalMax: 6000, intervalMonths: 10, intervalMonthsMax: 14, note: 'Thay sau mỗi 3 lần thay nhớt máy', history: [] },
-        { id: '3', name: 'Lọc gió động cơ', lastOdo: odo, lastDate: today, interval: 7000, intervalMax: 10000, intervalMonths: 10, intervalMonthsMax: 14, note: 'Thay mới khi bám bụi đen', history: [] },
-        { id: '4', name: 'Vệ sinh nồi & kiểm tra dây curoa', lastOdo: odo, lastDate: today, interval: 7000, intervalMax: 9000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Vệ sinh bố ba càng, bi nồi', history: [] },
-        { id: '5', name: 'Dây curoa truyền động', lastOdo: odo, lastDate: today, interval: 18000, intervalMax: 22000, intervalMonths: 20, intervalMonthsMax: 28, note: 'Kiểm tra vết nứt mặt trong dây', history: [] },
-        { id: '6', name: 'Nước làm mát', lastOdo: odo, lastDate: today, interval: 12000, intervalMax: 15000, intervalMonths: 12, intervalMonthsMax: 18, note: 'Thay định kỳ mỗi năm', history: [] },
-        { id: '7', name: 'Bố thắng trước & sau', lastOdo: odo, lastDate: today, interval: 10000, intervalMax: 14000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra độ mòn má phanh', history: [] },
-        { id: '8', name: 'Vỏ xe không ruột trước & sau', lastOdo: odo, lastDate: today, interval: 16000, intervalMax: 20000, intervalMonths: 30, intervalMonthsMax: 42, note: 'Bơm đúng áp suất tiêu chuẩn', history: [] }
+        { id: '1', sortOrder: 1, name: 'Nhớt máy xe tay ga', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 1500, intervalMax: 2000, intervalMonths: 3, intervalMonthsMax: 5, note: '0.8L - JASO MB', history: [] },
+        { id: '2', sortOrder: 2, name: 'Nhớt hộp số (Nhớt láp)', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 5000, intervalMax: 6000, intervalMonths: 10, intervalMonthsMax: 14, note: 'Thay sau mỗi 3 lần thay nhớt máy', history: [] },
+        { id: '3', sortOrder: 3, name: 'Lọc gió động cơ', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 7000, intervalMax: 10000, intervalMonths: 10, intervalMonthsMax: 14, note: 'Thay mới khi bám bụi đen', history: [] },
+        { id: '4', sortOrder: 4, name: 'Vệ sinh nồi & kiểm tra dây curoa', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 7000, intervalMax: 9000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Vệ sinh bố ba càng, bi nồi', history: [] },
+        { id: '5', sortOrder: 5, name: 'Dây curoa truyền động', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 18000, intervalMax: 22000, intervalMonths: 20, intervalMonthsMax: 28, note: 'Kiểm tra vết nứt mặt trong dây', history: [] },
+        { id: '6', sortOrder: 6, name: 'Nước làm mát', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 12000, intervalMax: 15000, intervalMonths: 12, intervalMonthsMax: 18, note: 'Thay định kỳ mỗi năm', history: [] },
+        { id: '7', sortOrder: 7, name: 'Bố thắng trước & sau', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 10000, intervalMax: 14000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra độ mòn má phanh', history: [] },
+        { id: '8', sortOrder: 8, name: 'Vỏ xe không ruột trước & sau', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 16000, intervalMax: 20000, intervalMonths: 30, intervalMonthsMax: 42, note: 'Bơm đúng áp suất tiêu chuẩn', history: [] }
       ];
     },
     car: (odo) => {
       const today = getTodayInputDate();
       return [
-        { id: '1', name: 'Nhớt động cơ (Ô tô)', lastOdo: odo, lastDate: today, interval: 5000, intervalMax: 8000, intervalMonths: 6, intervalMonthsMax: 8, note: '5.000 km (bán tổng hợp) đến 8.000 km (tổng hợp toàn phần)', history: [] },
-        { id: '2', name: 'Lọc nhớt động cơ', lastOdo: odo, lastDate: today, interval: 8000, intervalMax: 10000, intervalMonths: 10, intervalMonthsMax: 12, note: 'Thay sau mỗi 1-2 lần thay nhớt máy', history: [] },
-        { id: '3', name: 'Đảo lốp & Cân bằng động', lastOdo: odo, lastDate: today, interval: 8000, intervalMax: 10000, intervalMonths: 6, intervalMonthsMax: 8, note: 'Giúp 4 lốp mòn đều, kiểm tra góc đặt bánh xe', history: [] },
-        { id: '4', name: 'Lọc gió điều hòa (Cabin)', lastOdo: odo, lastDate: today, interval: 12000, intervalMax: 15000, intervalMonths: 10, intervalMonthsMax: 14, note: 'Giữ không khí sạch và điều hòa mát sâu', history: [] },
-        { id: '5', name: 'Lọc gió động cơ', lastOdo: odo, lastDate: today, interval: 15000, intervalMax: 20000, intervalMonths: 12, intervalMonthsMax: 18, note: 'Vệ sinh mỗi 5.000 km, thay mới ở 15.000 - 20.000 km', history: [] },
-        { id: '6', name: 'Cần gạt mưa trước & sau', lastOdo: odo, lastDate: today, interval: 15000, intervalMax: 25000, intervalMonths: 12, intervalMonthsMax: 18, note: 'Thay khi gạt để lại vệt nước hoặc kêu rít', history: [] },
-        { id: '7', name: 'Nước làm mát động cơ', lastOdo: odo, lastDate: today, interval: 35000, intervalMax: 45000, intervalMonths: 24, intervalMonthsMax: 30, note: 'Kiểm tra bình nước phụ định kỳ mỗi tháng', history: [] },
-        { id: '8', name: 'Dầu phanh (Dầu thắng)', lastOdo: odo, lastDate: today, interval: 35000, intervalMax: 45000, intervalMonths: 24, intervalMonthsMax: 30, note: 'DOT 3 / DOT 4 - Thay mỗi 2 năm', history: [] },
-        { id: '9', name: 'Má phanh (Bố thắng) trước & sau', lastOdo: odo, lastDate: today, interval: 35000, intervalMax: 50000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra độ dày má phanh mỗi kỳ bảo dưỡng', history: [] },
-        { id: '10', name: 'Dầu hộp số (ATF / CVT / MT)', lastOdo: odo, lastDate: today, interval: 40000, intervalMax: 60000, intervalMonths: 36, intervalMonthsMax: 48, note: 'Kiểm tra sổ tay hãng (40.000 - 60.000 km)', history: [] },
-        { id: '11', name: 'Bình ắc quy (12V)', lastOdo: odo, lastDate: today, interval: 40000, intervalMax: 60000, intervalMonths: 24, intervalMonthsMax: 36, note: 'Đo dòng khởi động CCA mỗi lần bảo dưỡng', history: [] },
-        { id: '12', name: 'Bộ 4 lốp xe ô tô', lastOdo: odo, lastDate: today, interval: 45000, intervalMax: 60000, intervalMonths: 48, intervalMonthsMax: 60, note: 'Thay khi gai lốp tới vạch chỉ thị hoặc 4-5 năm', history: [] }
+        { id: '1', sortOrder: 1, name: 'Nhớt động cơ (Ô tô)', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 5000, intervalMax: 8000, intervalMonths: 6, intervalMonthsMax: 8, note: '5.000 km (bán tổng hợp) đến 8.000 km (tổng hợp toàn phần)', history: [] },
+        { id: '2', sortOrder: 2, name: 'Lọc nhớt động cơ', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 8000, intervalMax: 10000, intervalMonths: 10, intervalMonthsMax: 12, note: 'Thay sau mỗi 1-2 lần thay nhớt máy', history: [] },
+        { id: '3', sortOrder: 3, name: 'Đảo lốp & Cân bằng động', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 8000, intervalMax: 10000, intervalMonths: 6, intervalMonthsMax: 8, note: 'Giúp 4 lốp mòn đều, kiểm tra góc đặt bánh xe', history: [] },
+        { id: '4', sortOrder: 4, name: 'Lọc gió điều hòa (Cabin)', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 12000, intervalMax: 15000, intervalMonths: 10, intervalMonthsMax: 14, note: 'Giữ không khí sạch và điều hòa mát sâu', history: [] },
+        { id: '5', sortOrder: 5, name: 'Lọc gió động cơ', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 15000, intervalMax: 20000, intervalMonths: 12, intervalMonthsMax: 18, note: 'Vệ sinh mỗi 5.000 km, thay mới ở 15.000 - 20.000 km', history: [] },
+        { id: '6', sortOrder: 6, name: 'Cần gạt mưa trước & sau', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 15000, intervalMax: 25000, intervalMonths: 12, intervalMonthsMax: 18, note: 'Thay khi gạt để lại vệt nước hoặc kêu rít', history: [] },
+        { id: '7', sortOrder: 7, name: 'Nước làm mát động cơ', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 35000, intervalMax: 45000, intervalMonths: 24, intervalMonthsMax: 30, note: 'Kiểm tra bình nước phụ định kỳ mỗi tháng', history: [] },
+        { id: '8', sortOrder: 8, name: 'Dầu phanh (Dầu thắng)', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 35000, intervalMax: 45000, intervalMonths: 24, intervalMonthsMax: 30, note: 'DOT 3 / DOT 4 - Thay mỗi 2 năm', history: [] },
+        { id: '9', sortOrder: 9, name: 'Má phanh (Bố thắng) trước & sau', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 35000, intervalMax: 50000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra độ dày má phanh mỗi kỳ bảo dưỡng', history: [] },
+        { id: '10', sortOrder: 10, name: 'Dầu hộp số (ATF / CVT / MT)', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 40000, intervalMax: 60000, intervalMonths: 36, intervalMonthsMax: 48, note: 'Kiểm tra sổ tay hãng (40.000 - 60.000 km)', history: [] },
+        { id: '11', sortOrder: 11, name: 'Bình ắc quy (12V)', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 40000, intervalMax: 60000, intervalMonths: 24, intervalMonthsMax: 36, note: 'Đo dòng khởi động CCA mỗi lần bảo dưỡng', history: [] },
+        { id: '12', sortOrder: 12, name: 'Bộ 4 lốp xe ô tô', lastOdo: odo, lastDate: today, initialOdo: odo, initialDate: today, interval: 45000, intervalMax: 60000, intervalMonths: 48, intervalMonthsMax: 60, note: 'Thay khi gai lốp tới vạch chỉ thị hoặc 4-5 năm', history: [] }
       ];
     },
     empty: () => []
@@ -801,12 +841,15 @@
   appData.vehicles.forEach(v => {
     if (!v.fuelLogs) v.fuelLogs = [];
     if (!v.type) v.type = 'sport';
-    v.parts.forEach(p => {
+    v.parts.forEach((p, idx) => {
       if (!p.history) p.history = [];
       if (!p.lastDate) p.lastDate = p.history.length > 0 ? p.history[0].date : getTodayInputDate();
+      if (typeof p.initialOdo === 'undefined') p.initialOdo = p.lastOdo;
+      if (typeof p.initialDate === 'undefined') p.initialDate = p.lastDate;
       if (typeof p.intervalMonths === 'undefined') p.intervalMonths = 0;
       if (typeof p.intervalMax === 'undefined') p.intervalMax = 0;
       if (typeof p.intervalMonthsMax === 'undefined') p.intervalMonthsMax = 0;
+      if (typeof p.sortOrder !== 'number') p.sortOrder = idx + 1;
     });
   });
 
@@ -1036,6 +1079,107 @@
     saveAppData();
   }
 
+  // --- Sắp xếp vị trí trong cùng nhóm trạng thái ---
+  function movePartInGroup(partId, direction) {
+    const v = getActiveVehicle();
+    const est = getCurrentEstimatedOdo(v);
+    const sorted = getSortedEvaluatedParts(v, est);
+    const idx = sorted.findIndex(p => p.id === partId);
+    if (idx === -1) return;
+
+    const currentItem = sorted[idx];
+    const targetIdx = idx + direction;
+    if (targetIdx < 0 || targetIdx >= sorted.length) return;
+
+    const targetItem = sorted[targetIdx];
+    // Chỉ cho phép hoán đổi nếu cùng phân loại trạng thái
+    if (currentItem.status !== targetItem.status) return;
+
+    // Chuẩn hóa lại số thứ tự sortOrder cho toàn bộ danh sách theo thứ tự hiển thị hiện tại
+    sorted.forEach((item, i) => {
+      const realPart = v.parts.find(x => x.id === item.id);
+      if (realPart) realPart.sortOrder = (i + 1) * 10;
+    });
+
+    const realA = v.parts.find(x => x.id === currentItem.id);
+    const realB = v.parts.find(x => x.id === targetItem.id);
+    if (realA && realB) {
+      const tmp = realA.sortOrder;
+      realA.sortOrder = realB.sortOrder;
+      realB.sortOrder = tmp;
+    }
+
+    saveAppData();
+  }
+
+  // --- Bảng thống kê chi phí chi tiết khi click vào mục Chi phí ---
+  function openCostSummaryModal() {
+    const v = getActiveVehicle();
+    const selectedYear = document.getElementById('costYearSelect').value || 'all';
+    const yearLabel = selectedYear === 'all' ? 'Tất cả các năm' : `Năm ${selectedYear}`;
+    document.getElementById('costModalTitle').innerText = `📊 Chi phí ${v.name} (${yearLabel})`;
+
+    const rows = [];
+    v.parts.forEach(p => {
+      (p.history || []).forEach(h => {
+        if (selectedYear === 'all' || (h.date && h.date.startsWith(selectedYear))) {
+          rows.push({
+            partName: p.name,
+            brand: h.brand || 'Không ghi hãng',
+            date: h.date || '',
+            odo: h.odo || 0,
+            price: Number(h.price) || 0
+          });
+        }
+      });
+    });
+
+    // Sắp xếp từ mới nhất đến cũ nhất
+    rows.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.odo - a.odo));
+
+    const totalCost = rows.reduce((sum, r) => sum + r.price, 0);
+    const container = document.getElementById('costTableContainer');
+
+    if (rows.length === 0) {
+      container.innerHTML = `<div style="text-align:center; color:#64748b; padding:28px 12px; font-size:13px;">Chưa có dữ liệu thay thế phụ tùng nào trong giai đoạn này.</div>`;
+    } else {
+      const tableRowsHtml = rows.map(r => `
+        <tr>
+          <td>
+            <div style="font-weight:700; color:#0f172a;">${r.partName}</div>
+            <div style="font-size:11.5px; color:#64748b;">Hãng: ${r.brand}</div>
+          </td>
+          <td>
+            <div>${formatDateVN(r.date)}</div>
+            <div style="font-size:11px; color:#64748b;">${r.odo.toLocaleString()} km</div>
+          </td>
+          <td class="col-price">${(formatNumberDots(r.price) || '0')} đ</td>
+        </tr>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="cost-table-wrap">
+          <table class="cost-table">
+            <thead>
+              <tr>
+                <th>Phụ tùng đã thay</th>
+                <th>Thời gian</th>
+                <th style="text-align:right;">Giá tiền</th>
+              </tr>
+            </thead>
+            <tbody>${tableRowsHtml}</tbody>
+          </table>
+        </div>
+        <div class="cost-table-total">
+          <span>Tổng cộng (${rows.length} hạng mục):</span>
+          <strong style="color:#16a34a; font-size:16px;">${(formatNumberDots(totalCost) || '0')} đ</strong>
+        </div>
+      `;
+    }
+
+    document.getElementById('costSummaryModal').classList.add('active');
+  }
+
   function openReplaceModal(partId, histId = null) {
     const v = getActiveVehicle();
     const est = getCurrentEstimatedOdo(v);
@@ -1081,6 +1225,11 @@
     const note = document.getElementById('repNote').value.trim();
 
     if (!p.history) p.history = [];
+
+    if (p.history.length === 0 && !histId) {
+      p.initialOdo = p.lastOdo;
+      p.initialDate = p.lastDate;
+    }
 
     if (histId) {
       const idx = p.history.findIndex(item => item.id === histId);
@@ -1146,18 +1295,25 @@
   }
 
   function deleteHistoryItem(partId, histId) {
-    if (!confirm('Xóa dòng lịch sử này?')) return;
+    if (!confirm('Xóa dòng lịch sử này? Mốc bảo dưỡng sẽ tự động lùi về lần thay gần nhất trước đó.')) return;
     const v = getActiveVehicle();
     const p = v.parts.find(x => x.id === partId);
     if (!p) return;
+
     p.history = p.history.filter(h => h.id !== histId);
+
     if (p.history.length > 0) {
       const latest = [...p.history].sort((a, b) => b.odo - a.odo)[0];
       p.lastOdo = latest.odo;
       p.lastDate = latest.date;
+    } else {
+      p.lastOdo = (typeof p.initialOdo === 'number') ? p.initialOdo : v.baseOdo;
+      p.lastDate = p.initialDate || getTodayInputDate();
     }
+
     saveAppData();
     openHistoryModal(partId);
+    showToast(`↩️ Đã lùi mốc về ${p.lastOdo.toLocaleString()} km`);
   }
 
   function openFuelModal() {
@@ -1258,10 +1414,28 @@
     if (id) {
       const idx = v.parts.findIndex(p => p.id === id);
       if (idx > -1) {
-        v.parts[idx] = { ...v.parts[idx], name, lastOdo, lastDate, interval, intervalMax, intervalMonths, intervalMonthsMax, note };
+        const currentPart = v.parts[idx];
+        const newInitialOdo = (!currentPart.history || currentPart.history.length === 0) ? lastOdo : currentPart.initialOdo;
+        const newInitialDate = (!currentPart.history || currentPart.history.length === 0) ? lastDate : currentPart.initialDate;
+        v.parts[idx] = {
+          ...currentPart,
+          name, lastOdo, lastDate,
+          initialOdo: newInitialOdo,
+          initialDate: newInitialDate,
+          interval, intervalMax, intervalMonths, intervalMonthsMax, note
+        };
       }
     } else {
-      v.parts.push({ id: 'p_' + Date.now(), name, lastOdo, lastDate, interval, intervalMax, intervalMonths, intervalMonthsMax, note, history: [] });
+      const maxSort = v.parts.reduce((m, item) => Math.max(m, item.sortOrder || 0), 0);
+      v.parts.push({
+        id: 'p_' + Date.now(),
+        sortOrder: maxSort + 10,
+        name, lastOdo, lastDate,
+        initialOdo: lastOdo,
+        initialDate: lastDate,
+        interval, intervalMax, intervalMonths, intervalMonthsMax, note,
+        history: []
+      });
     }
     closeModals();
     saveAppData();
@@ -1401,22 +1575,21 @@
     document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
   }
 
-  // --- Đánh giá trạng thái hỗ trợ Khoảng (Min - Max) ---
   function evaluateParts(v, est) {
     const todayMs = getTodayMidnight();
     const msPerDay = 24 * 60 * 60 * 1000;
 
-    return [...v.parts].map(p => {
+    return [...v.parts].map((p, idx) => {
       if (!p.history) p.history = [];
+      const sortOrder = typeof p.sortOrder === 'number' ? p.sortOrder : (idx + 1) * 10;
       const usedKm = Math.max(0, est.currentOdo - p.lastOdo);
       const hasKmCycle = p.interval && p.interval > 0;
       const hasTimeCycle = p.intervalMonths && p.intervalMonths > 0;
 
       if (!hasKmCycle && !hasTimeCycle) {
-        return { ...p, usedKm, hasCycle: false, status: 'ok', urgencyDays: Infinity };
+        return { ...p, sortOrder, usedKm, hasCycle: false, status: 'ok', urgencyDays: Infinity };
       }
 
-      // 1. Đánh giá theo Km (Khoảng minKm -> maxKm)
       let kmStatus = 'ok', kmMin = 0, kmMax = 0, hasKmRange = false;
       let kmRemainingToMin = Infinity, kmRemainingToMax = Infinity;
       let kmPct = 0, kmMinMarkPct = 0, kmDaysToMin = Infinity, kmDaysToMax = Infinity;
@@ -1435,7 +1608,7 @@
         if (kmRemainingToMax <= 0) {
           kmStatus = 'danger';
         } else if (hasKmRange && kmRemainingToMin <= 0) {
-          kmStatus = 'warn'; // Đang nằm trong khoảng khuyến nghị thay
+          kmStatus = 'warn';
         } else if (usedKm / kmMin >= 0.85 || kmRemainingToMin <= 250) {
           kmStatus = 'warn';
         }
@@ -1448,7 +1621,6 @@
         }
       }
 
-      // 2. Đánh giá theo Thời gian (Khoảng minMonths -> maxMonths)
       let timeStatus = 'ok', mMin = 0, mMax = 0, hasTimeRange = false;
       let timeDaysToMin = Infinity, timeDaysToMax = Infinity;
       let timePct = 0, timeMinMarkPct = 0, timeMinDate = null, timeMaxDate = null;
@@ -1475,7 +1647,7 @@
         if (timeDaysToMax <= 0) {
           timeStatus = 'danger';
         } else if (hasTimeRange && timeDaysToMin <= 0) {
-          timeStatus = 'warn'; // Đang nằm trong khoảng tháng khuyến nghị thay
+          timeStatus = 'warn';
         } else if (elapsed / totalMinDur >= 0.85 || timeDaysToMin <= 15) {
           timeStatus = 'warn';
         }
@@ -1492,11 +1664,26 @@
       const minMarkPct = useTimeBar ? timeMinMarkPct : kmMinMarkPct;
 
       return {
-        ...p, usedKm, hasCycle: true, hasKmCycle, hasTimeCycle,
+        ...p, sortOrder, usedKm, hasCycle: true, hasKmCycle, hasTimeCycle,
         kmMin, kmMax, hasKmRange, kmRemainingToMin, kmRemainingToMax, kmDaysToMin, kmDaysToMax, kmMinDate, kmMaxDate,
         mMin, mMax, hasTimeRange, timeDaysToMin, timeDaysToMax, timeMinDate, timeMaxDate,
         bestDueDate, bestMaxDate, pct, minMarkPct, status: finalStatus, urgencyDays
       };
+    });
+  }
+
+  function getSortedEvaluatedParts(v, est) {
+    const statusPriority = { danger: 1, warn: 2, ok: 3 };
+    return evaluateParts(v, est).sort((a, b) => {
+      // 1. Nhóm theo phân loại: Quá hạn -> Trong khoảng/Sắp tới -> Ổn định
+      if (statusPriority[a.status] !== statusPriority[b.status]) {
+        return statusPriority[a.status] - statusPriority[b.status];
+      }
+      // 2. Trong cùng phân loại, sắp xếp theo thứ tự người dùng thiết lập (sortOrder)
+      if (a.sortOrder !== b.sortOrder) {
+        return a.sortOrder - b.sortOrder;
+      }
+      return 0;
     });
   }
 
@@ -1555,8 +1742,8 @@
       });
     });
 
-    const evaluated = evaluateParts(v, est);
-    evaluated.forEach(p => {
+    const sorted = getSortedEvaluatedParts(v, est);
+    sorted.forEach(p => {
       if (p.status === 'danger') danger++;
       else if (p.status === 'warn') warn++;
       else ok++;
@@ -1572,14 +1759,6 @@
           pushEventToGoogleCalendar(p.id, p.name, targetDate, targetOdoText, true);
         }
       }
-    });
-
-    const sorted = evaluated.sort((a, b) => {
-      if (a.hasCycle && !b.hasCycle) return -1;
-      if (!a.hasCycle && b.hasCycle) return 1;
-      if (!a.hasCycle && !b.hasCycle) return b.usedKm - a.usedKm;
-      if (a.urgencyDays !== b.urgencyDays) return a.urgencyDays - b.urgencyDays;
-      return a.kmRemainingToMin - b.kmRemainingToMin;
     });
 
     document.getElementById('countDanger').innerText = danger;
@@ -1622,7 +1801,17 @@
       return;
     }
 
-    listEl.innerHTML = filteredList.map(p => {
+    listEl.innerHTML = filteredList.map((p, idx) => {
+      // Kiểm tra có thể di chuyển lên/xuống trong cùng nhóm phân loại hay không
+      const prevSameGroup = idx > 0 && filteredList[idx - 1].status === p.status;
+      const nextSameGroup = idx < filteredList.length - 1 && filteredList[idx + 1].status === p.status;
+      const showReorderBtns = !query; // Chỉ hiện nút sắp xếp khi không đang gõ tìm kiếm từ khóa
+
+      const reorderBtnsHtml = showReorderBtns ? `
+        <button class="btn btn-move" onclick="movePartInGroup('${p.id}', -1)" ${prevSameGroup ? '' : 'disabled'} title="Đưa lên trên trong nhóm">▲</button>
+        <button class="btn btn-move" onclick="movePartInGroup('${p.id}', 1)" ${nextSameGroup ? '' : 'disabled'} title="Đưa xuống dưới trong nhóm">▼</button>
+      ` : '';
+
       let lastReplaceTag = '';
       if (p.history.length > 0) {
         const latest = [...p.history].sort((a, b) => b.odo - a.odo)[0];
@@ -1646,16 +1835,16 @@
               <span>Theo dõi tự do</span>
             </div>
             <div class="actions">
-              <button class="btn btn-reset" onclick="openReplaceModal('${p.id}')">✓ Đã thay mới</button>
-              <button class="btn btn-hist" onclick="openHistoryModal('${p.id}')">📜 Lịch sử (${p.history.length})</button>
+              <button class="btn btn-reset" onclick="openReplaceModal('${p.id}')">✓ Thay mới</button>
+              <button class="btn btn-hist" onclick="openHistoryModal('${p.id}')">📜 (${p.history.length})</button>
               <button class="btn" onclick="openPartModal('${p.id}')">Sửa</button>
+              ${reorderBtnsHtml}
               <button class="btn btn-del" onclick="deletePart('${p.id}')">Xóa</button>
             </div>
           </div>
         `;
       }
 
-      // Nhãn chu kỳ cài đặt (VD: 2.000 - 2.500 km • 4 - 6 tháng)
       let cycleBadges = [];
       if (p.hasKmCycle) {
         cycleBadges.push(p.hasKmRange ? `${p.kmMin.toLocaleString()} – ${p.kmMax.toLocaleString()} km` : `${p.kmMin.toLocaleString()} km`);
@@ -1665,7 +1854,6 @@
       }
       const cycleTagHtml = `<div style="margin-bottom:4px;"><span class="cycle-tag">🔄 Chu kỳ: ${cycleBadges.join(' • ')}</span></div>`;
 
-      // Nhãn trạng thái góc phải
       let pillText = '';
       if (p.hasKmCycle && p.kmRemainingToMax <= 0) {
         pillText = `Quá hạn ${Math.abs(p.kmRemainingToMax).toLocaleString()} km`;
@@ -1686,7 +1874,6 @@
       }
       const pillClass = p.status === 'danger' ? 'status-danger' : (p.status === 'warn' ? 'status-warn' : 'status-ok');
 
-      // Hộp dự báo ngày
       let forecastText = '';
       const calTargetDate = p.bestDueDate || new Date(todayMs);
       const targetOdoText = p.hasKmCycle
@@ -1763,9 +1950,10 @@
             <span>Mốc tiếp: ${nextMilestoneParts.join(' | ')}</span>
           </div>
           <div class="actions">
-            <button class="btn btn-reset" onclick="openReplaceModal('${p.id}')">✓ Đã thay mới</button>
-            <button class="btn btn-hist" onclick="openHistoryModal('${p.id}')">📜 Lịch sử (${p.history.length})</button>
+            <button class="btn btn-reset" onclick="openReplaceModal('${p.id}')">✓ Thay mới</button>
+            <button class="btn btn-hist" onclick="openHistoryModal('${p.id}')">📜 (${p.history.length})</button>
             <button class="btn" onclick="openPartModal('${p.id}')">Sửa</button>
+            ${reorderBtnsHtml}
             <button class="btn btn-del" onclick="deletePart('${p.id}')">Xóa</button>
           </div>
         </div>
