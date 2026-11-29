@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Sổ Bảo Dưỡng & Chi Phí Xe</title>
+  <title>Sổ Bảo Dưỡng Xe</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -32,16 +32,17 @@
       background: #0f172a; color: #fff; padding: 14px 16px 0 16px; position: sticky; top: 0; z-index: 15;
       box-shadow: 0 4px 12px rgba(0,0,0,0.18);
     }
-    .vehicle-bar { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; }
+    .vehicle-bar { display: flex; gap: 5px; align-items: center; margin-bottom: 10px; }
     .vehicle-select {
       flex: 1; background: #1e293b; color: #fff; border: 1px solid #334155;
       border-radius: 10px; padding: 9px 10px; font-size: 14px; font-weight: 700; outline: none; min-width: 0;
     }
     .icon-btn {
       background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 10px;
-      padding: 9px 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      padding: 9px 9px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
     }
     .icon-btn.add-v { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .icon-btn.cloud-linked { border-color: #22c55e; color: #86efac; }
 
     .odo-panel { background: rgba(255,255,255,0.08); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
     .odo-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -62,7 +63,6 @@
       padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
 
-    /* Main Tabs */
     .main-tabs { display: flex; gap: 4px; }
     .main-tab {
       flex: 1; background: transparent; border: none; color: #94a3b8; padding: 10px 8px;
@@ -72,7 +72,6 @@
 
     .container { padding: 12px; max-width: 620px; margin: 0 auto; }
 
-    /* Summary & Filters */
     .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
     .badge-stat {
       background: var(--card); padding: 10px 6px; border-radius: 10px; text-align: center;
@@ -96,7 +95,6 @@
       padding: 4px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer;
     }
 
-    /* Cost Banner with Year Selector */
     .cost-banner {
       background: var(--card); border: 1px solid var(--border); border-radius: 10px;
       padding: 8px 12px; margin-bottom: 8px; display: flex; justify-content: space-between;
@@ -109,7 +107,6 @@
     }
     .cost-banner strong { color: #0f172a; font-size: 14px; white-space: nowrap; }
 
-    /* Search Box */
     .search-box { margin-bottom: 10px; position: relative; }
     .search-input {
       width: 100%; padding: 9px 12px 9px 34px; border: 1px solid var(--border);
@@ -120,7 +117,6 @@
       font-size: 14px; color: var(--muted); pointer-events: none;
     }
 
-    /* Cards */
     .card {
       background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 10px;
       border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04);
@@ -133,9 +129,13 @@
     .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .card-title { font-weight: 700; font-size: 15px; margin: 0 0 3px 0; }
     .card-note { font-size: 12px; color: var(--muted); margin: 0 0 4px 0; }
+    .cycle-tag {
+      display: inline-block; font-size: 11px; background: #eff6ff; color: #1d4ed8;
+      padding: 2px 7px; border-radius: 6px; margin-right: 4px; margin-top: 2px; font-weight: 600;
+    }
     .last-brand-tag {
       display: inline-block; font-size: 11.5px; background: #f1f5f9; color: #334155;
-      padding: 2px 8px; border-radius: 6px; margin-top: 2px; font-weight: 500;
+      padding: 2px 8px; border-radius: 6px; margin-top: 4px; font-weight: 500;
     }
     .status-pill {
       font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 99px; white-space: nowrap; text-align: right;
@@ -152,13 +152,23 @@
     }
     .card.danger .forecast-box { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
     .card.warn .forecast-box { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+
+    .cal-group { display: inline-flex; align-items: center; gap: 4px; }
     .btn-cal {
       background: #fff; border: 1px solid #cbd5e1; color: #0f172a; border-radius: 6px;
-      padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .btn-cal.synced { background: #dcfce7; border-color: #86efac; color: #166534; cursor: default; }
+    .btn-cal-del {
+      background: #fee2e2; border: 1px solid #fca5a5; color: #dc2626; border-radius: 6px;
+      padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
 
-    .progress-bg { background: #e2e8f0; height: 7px; border-radius: 99px; overflow: hidden; margin: 8px 0; }
+    .progress-bg { background: #e2e8f0; height: 7px; border-radius: 99px; overflow: hidden; margin: 8px 0; position: relative; }
     .progress-fill { height: 100%; background: var(--ok); transition: width 0.3s; }
+    .progress-min-mark {
+      position: absolute; top: 0; bottom: 0; width: 2px; background: #0f172a; opacity: 0.45; z-index: 2;
+    }
     .card.warn .progress-fill { background: var(--warn); }
     .card.danger .progress-fill { background: var(--danger); }
 
@@ -173,7 +183,13 @@
     .btn-hist { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
     .btn-del { flex: 0 0 auto; color: var(--danger); padding: 8px 10px; }
 
-    /* Fuel Tab Styles */
+    .toast {
+      position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 99px;
+      font-size: 13px; font-weight: 600; box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+      z-index: 50; display: none; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+    }
+
     .fuel-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .fuel-stat-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 10px;
@@ -192,7 +208,6 @@
     }
     .fuel-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 4px; }
 
-    /* History Modal */
     .hist-summary {
       background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
       padding: 10px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; font-size: 13px;
@@ -236,25 +251,37 @@
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; color: #334155; }
     .form-group input, .form-group select {
-      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px;
+      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px;
     }
-    .form-hint { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .form-hint { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
     .price-input { font-weight: 700; color: #16a34a; letter-spacing: 0.3px; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .range-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; margin-bottom: 10px;
+    }
+    .range-box-title { font-size: 12px; font-weight: 700; color: #1e293b; margin-bottom: 6px; }
     .modal-actions { display: flex; gap: 8px; margin-top: 16px; }
+    .cloud-box {
+      background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px;
+      padding: 12px; margin-bottom: 12px;
+    }
   </style>
 </head>
 <body>
 
 <div id="storageWarn" class="storage-warn">
-  ⚠️ Trình xem file hiện tại đang khóa lưu tự động. Hãy mở bằng trình duyệt Chrome hoặc đóng gói APK để lưu dữ liệu vĩnh viễn.
+  ⚠️ Trình xem file hiện tại đang khóa lưu tự động. Hãy mở qua link GitHub hoặc Chrome để lưu dữ liệu vĩnh viễn.
 </div>
+
+<div id="toastMsg" class="toast"></div>
 
 <header>
   <div class="vehicle-bar">
     <select id="vehicleSelect" class="vehicle-select" onchange="switchVehicle()"></select>
     <button class="icon-btn" onclick="openVehicleModal(true)">⚙️ Xe</button>
-    <button class="icon-btn" onclick="openBackupModal()">💾</button>
+    <button class="icon-btn" id="btnCloudSync" onclick="openGoogleCloudModal()" title="Kết nối Google Drive & Lịch">☁️</button>
+    <button class="icon-btn" onclick="openBackupModal()" title="Xuất/Nhập file JSON">💾</button>
     <button class="icon-btn add-v" onclick="openVehicleModal(false)">+ Xe</button>
   </div>
 
@@ -288,7 +315,7 @@
       <strong id="countDanger" style="color:var(--danger)">0</strong>Quá hạn
     </div>
     <div class="badge-stat" id="statWarn" onclick="toggleFilter('warn')">
-      <strong id="countWarn" style="color:var(--warn)">0</strong>Sắp đến hạn
+      <strong id="countWarn" style="color:var(--warn)">0</strong>Trong khoảng / Sắp tới
     </div>
     <div class="badge-stat" id="statOk" onclick="toggleFilter('ok')">
       <strong id="countOk" style="color:var(--ok)">0</strong>Ổn định
@@ -337,6 +364,46 @@
 
 <button class="fab" id="mainFab" onclick="handleFabClick()">+ Thêm phụ tùng</button>
 
+<!-- Modal Kết Nối Google Drive & Calendar -->
+<div class="modal" id="googleCloudModal">
+  <div class="modal-content">
+    <h2>☁️ Đồng bộ Google Drive & Lịch</h2>
+    <div class="form-group">
+      <label>Dán link Google Apps Script (Web App URL)</label>
+      <input type="url" id="googleWebhookInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      <div class="form-hint">
+        Sử dụng chung tài khoản Google trên nhiều thiết bị: chỉ cần dán cùng 1 link này ở máy mới, mọi thông tin xe & lịch sử sẽ tự động đồng bộ qua Google Drive.
+      </div>
+    </div>
+
+    <div class="cloud-box">
+      <div class="form-group" style="margin-bottom:8px;">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; color:#166534;">
+          <input type="checkbox" id="autoCloudBackup" style="width:auto;" />
+          Tự động sao lưu lên Google Drive mỗi khi có thay đổi
+        </label>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; color:#166534;">
+          <input type="checkbox" id="autoPushGoogleCal" style="width:auto;" />
+          Tự động tạo chuông nhắc trên Google Lịch khi sắp đến hạn
+        </label>
+      </div>
+    </div>
+
+    <div class="form-row" style="margin-bottom:10px;">
+      <button class="btn" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;" onclick="pushBackupToCloud(false)">⬆️ Đẩy bản lưu lên Drive</button>
+      <button class="btn" style="background:#f0fdf4; color:#166534; border-color:#bbf7d0;" onclick="pullBackupFromCloud(false)">⬇️ Tải dữ liệu từ Drive</button>
+    </div>
+    <div id="lastCloudSyncInfo" style="font-size:11.5px; color:var(--muted); text-align:center;"></div>
+
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModals()">Hủy</button>
+      <button class="btn btn-reset" onclick="saveGoogleCloudSettings()">Lưu cấu hình</button>
+    </div>
+  </div>
+</div>
+
 <!-- Modal Ghi Nhận / Chỉnh Sửa Lần Thay Phụ Tùng -->
 <div class="modal" id="replaceModal">
   <div class="modal-content">
@@ -345,7 +412,7 @@
     <input type="hidden" id="repHistId" />
     <div class="form-group">
       <label>Tên hãng / Loại phụ tùng đã thay</label>
-      <input type="text" id="repBrand" placeholder="VD: Motul 300V, Dunlop TT902, DID 428HD..." />
+      <input type="text" id="repBrand" placeholder="VD: Motul 300V, Dunlop TT902, Michelin..." />
     </div>
     <div class="form-row">
       <div class="form-group">
@@ -362,8 +429,8 @@
       <input type="number" id="repOdo" inputmode="numeric" />
     </div>
     <div class="form-group">
-      <label>Ghi chú thêm (Tiệm sửa, bảo hành...)</label>
-      <input type="text" id="repNote" placeholder="VD: Thay tại Shop2banh, bao công lắp" />
+      <label>Ghi chú thêm (Tiệm sửa, gara, bảo hành...)</label>
+      <input type="text" id="repNote" placeholder="VD: Thay tại hãng, bao công lắp" />
     </div>
     <div class="modal-actions">
       <button class="btn" onclick="closeModals()">Hủy</button>
@@ -387,14 +454,14 @@
   </div>
 </div>
 
-<!-- Modal Thêm / Sửa Thông Tin Phụ Tùng -->
+<!-- Modal Thêm / Sửa Thông Tin Phụ Tùng (Hỗ trợ chọn khoảng Từ - Đến) -->
 <div class="modal" id="partModal">
   <div class="modal-content">
     <h2 id="pModalTitle">Thêm phụ tùng mới</h2>
     <input type="hidden" id="pEditId" />
     <div class="form-group">
       <label>Tên phụ tùng</label>
-      <input type="text" id="pName" placeholder="VD: Nước làm mát, Vỏ xe, Bình ắc quy..." />
+      <input type="text" id="pName" placeholder="VD: Nhớt máy, Vỏ xe, Bình ắc quy..." />
     </div>
     <div class="form-row">
       <div class="form-group">
@@ -406,20 +473,39 @@
         <input type="date" id="pLastDate" />
       </div>
     </div>
-    <div class="form-row">
-      <div class="form-group">
-        <label>Chu kỳ km (Tùy chọn)</label>
-        <input type="number" id="pInterval" inputmode="numeric" placeholder="VD: 15000" />
-      </div>
-      <div class="form-group">
-        <label>Chu kỳ tháng (Tùy chọn)</label>
-        <input type="number" id="pIntervalMonths" inputmode="numeric" placeholder="VD: 12" />
+
+    <div class="range-box">
+      <div class="range-box-title">📏 Khoảng chu kỳ theo Số km (Tùy chọn)</div>
+      <div class="form-row">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Từ (km)</label>
+          <input type="number" id="pInterval" inputmode="numeric" placeholder="VD: 2000" />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Đến tối đa (km)</label>
+          <input type="number" id="pIntervalMax" inputmode="numeric" placeholder="VD: 2500" />
+        </div>
       </div>
     </div>
-    <div class="form-hint" style="margin-top:-6px; margin-bottom:12px;">Có thể nhập 1 trong 2 hoặc cả 2 điều kiện (km / tháng) — mốc nào tới trước app sẽ báo trước.</div>
+
+    <div class="range-box">
+      <div class="range-box-title">🗓️ Khoảng chu kỳ theo Thời gian (Tùy chọn)</div>
+      <div class="form-row">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Từ (tháng)</label>
+          <input type="number" id="pIntervalMonths" inputmode="numeric" placeholder="VD: 4" />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Đến tối đa (tháng)</label>
+          <input type="number" id="pIntervalMonthsMax" inputmode="numeric" placeholder="VD: 6" />
+        </div>
+      </div>
+    </div>
+    <div class="form-hint" style="margin-top:-6px; margin-bottom:12px;">Có thể bỏ trống ô "Đến tối đa" nếu chỉ dùng 1 mốc cố định, hoặc bỏ trống tất cả nếu chỉ theo dõi tự do.</div>
+
     <div class="form-group">
       <label>Ghi chú tiêu chuẩn</label>
-      <input type="text" id="pNote" placeholder="VD: 1.1L - Kiểm tra bình phụ" />
+      <input type="text" id="pNote" placeholder="VD: 1.1L - Kiểm tra mực nhớt định kỳ" />
     </div>
     <div class="modal-actions">
       <button class="btn" onclick="closeModals()">Hủy</button>
@@ -472,7 +558,7 @@
     <input type="hidden" id="vEditMode" />
     <div class="form-group">
       <label>Tên xe / Biển số</label>
-      <input type="text" id="vName" placeholder="VD: Honda Winner X V3" />
+      <input type="text" id="vName" placeholder="VD: Honda Winner X V3, Wave Alpha, Mazda 3..." />
     </div>
     <div class="form-group">
       <label>Số ODO thực tế hiện tại (km)</label>
@@ -485,9 +571,11 @@
     <div class="form-group" id="vTemplateGroup">
       <label>Danh mục phụ tùng mẫu</label>
       <select id="vTemplate">
-        <option value="sport">Xe côn tay (Winner X, Exciter...)</option>
-        <option value="scooter">Xe tay ga (Air Blade, SH, Vision...)</option>
-        <option value="empty">Danh sách trống (Tự nhập tay)</option>
+        <option value="sport">🏍️ Xe côn tay (Winner X, Exciter...)</option>
+        <option value="underbone">🛵 Xe số (Wave, Future, Sirius, Jupiter...)</option>
+        <option value="scooter">🛵 Xe tay ga (Air Blade, SH, Vision...)</option>
+        <option value="car">🚗 Xe hơi / Ô tô (Sedan, SUV, Bán tải...)</option>
+        <option value="empty">📋 Danh sách trống (Tự nhập tay)</option>
       </select>
     </div>
     <div class="modal-actions">
@@ -513,11 +601,11 @@
   </div>
 </div>
 
-<!-- Modal Sao Lưu / Khôi Phục -->
+<!-- Modal Sao Lưu File Thủ Công -->
 <div class="modal" id="backupModal">
   <div class="modal-content">
-    <h2>Sao lưu & Chia sẻ dữ liệu</h2>
-    <p style="font-size:13px; color:#475569; margin-top:0;">Xuất dữ liệu ra file JSON để sao lưu hoặc gửi cho người thân nhập vào máy của họ.</p>
+    <h2>Xuất / Nhập file thủ công (.json)</h2>
+    <p style="font-size:13px; color:#475569; margin-top:0;">Dùng khi muốn gửi danh mục xe cho người khác hoặc lưu trữ ngoại tuyến.</p>
     <div class="form-group">
       <button class="btn btn-reset" style="width:100%; padding:11px;" onclick="exportData()">⬇️ Tải xuống file dữ liệu (.json)</button>
     </div>
@@ -561,6 +649,14 @@
   };
   SafeStorage.init();
 
+  function showToast(msg) {
+    const el = document.getElementById('toastMsg');
+    el.innerText = msg;
+    el.style.display = 'block';
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+  }
+
   function formatNumberDots(val) {
     const digits = String(val || '').replace(/\D/g, '');
     if (!digits) return '';
@@ -589,6 +685,12 @@
     return local.toISOString().split('T')[0];
   }
 
+  function toISODateStr(dateObj) {
+    const offset = dateObj.getTimezoneOffset();
+    const local = new Date(dateObj.getTime() - offset * 60 * 1000);
+    return local.toISOString().split('T')[0];
+  }
+
   function formatDateVN(isoDateStr) {
     if (!isoDateStr) return '';
     const [y, m, d] = isoDateStr.split('-');
@@ -605,30 +707,60 @@
     sport: (odo) => {
       const today = getTodayInputDate();
       return [
-        { id: '1', name: 'Nhớt máy (Full Synthetic)', lastOdo: odo, lastDate: today, interval: 2500, intervalMonths: 5, note: '1.1L - Thay theo km hoặc mỗi 5 tháng', history: [] },
-        { id: '2', name: 'Lọc nhớt', lastOdo: odo, lastDate: today, interval: 5000, intervalMonths: 0, note: 'Thay sau mỗi 2 lần thay nhớt', history: [] },
-        { id: '3', name: 'Vệ sinh & dưỡng sên (xích)', lastOdo: odo, lastDate: today, interval: 500, intervalMonths: 0, note: 'Xịt dưỡng sau khi đi mưa hoặc rửa xe', history: [] },
-        { id: '4', name: 'Nhông sên dĩa (NSD)', lastOdo: odo, lastDate: today, interval: 15000, intervalMonths: 0, note: 'Kiểm tra độ chùng và độ nhọn răng dĩa', history: [] },
-        { id: '5', name: 'Lọc gió động cơ', lastOdo: odo, lastDate: today, interval: 10000, intervalMonths: 12, note: 'Không xịt hơi lọc gió tẩm dầu', history: [] },
-        { id: '6', name: 'Bugi (Iridium)', lastOdo: odo, lastDate: today, interval: 15000, intervalMonths: 0, note: 'Kiểm tra đánh lửa nếu khó đề', history: [] },
-        { id: '7', name: 'Nước làm mát', lastOdo: odo, lastDate: today, interval: 15000, intervalMonths: 12, note: 'Thay định kỳ mỗi 1 năm hoặc 15.000 km', history: [] },
-        { id: '8', name: 'Dầu thắng trước & sau', lastOdo: odo, lastDate: today, interval: 20000, intervalMonths: 18, note: 'DOT 4 - Thay sau mỗi 1.5 năm tránh ngậm nước', history: [] },
-        { id: '9', name: 'Bố thắng trước & sau', lastOdo: odo, lastDate: today, interval: 12000, intervalMonths: 0, note: 'Kiểm tra độ dày phíp bố', history: [] },
-        { id: '10', name: 'Vỏ xe (90/80-17 & 120/70-17)', lastOdo: odo, lastDate: today, interval: 20000, intervalMonths: 36, note: 'Kiểm tra gai vỏ và áp suất lốp', history: [] },
-        { id: '11', name: 'Chén cổ & Bố nồi', lastOdo: odo, lastDate: today, interval: 25000, intervalMonths: 0, note: 'Kiểm tra độ rơ cổ lái, độ bắt côn', history: [] }
+        { id: '1', name: 'Nhớt máy (Full Synthetic)', lastOdo: odo, lastDate: today, interval: 2000, intervalMax: 2500, intervalMonths: 4, intervalMonthsMax: 6, note: '1.1L - Thay trong khoảng 2.000 - 2.500 km', history: [] },
+        { id: '2', name: 'Lọc nhớt', lastOdo: odo, lastDate: today, interval: 4000, intervalMax: 5000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Thay sau mỗi 2 lần thay nhớt', history: [] },
+        { id: '3', name: 'Vệ sinh & dưỡng sên (xích)', lastOdo: odo, lastDate: today, interval: 400, intervalMax: 600, intervalMonths: 0, intervalMonthsMax: 0, note: 'Xịt dưỡng sau khi đi mưa hoặc rửa xe', history: [] },
+        { id: '4', name: 'Nhông sên dĩa (NSD)', lastOdo: odo, lastDate: today, interval: 14000, intervalMax: 18000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra độ chùng và độ nhọn răng dĩa', history: [] },
+        { id: '5', name: 'Lọc gió động cơ', lastOdo: odo, lastDate: today, interval: 8000, intervalMax: 12000, intervalMonths: 10, intervalMonthsMax: 14, note: 'Không xịt hơi lọc gió tẩm dầu', history: [] },
+        { id: '6', name: 'Bugi (Iridium)', lastOdo: odo, lastDate: today, interval: 12000, intervalMax: 16000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra đánh lửa nếu khó đề', history: [] },
+        { id: '7', name: 'Nước làm mát', lastOdo: odo, lastDate: today, interval: 12000, intervalMax: 15000, intervalMonths: 12, intervalMonthsMax: 18, note: 'Kiểm tra bình phụ thường xuyên', history: [] },
+        { id: '8', name: 'Dầu thắng trước & sau', lastOdo: odo, lastDate: today, interval: 15000, intervalMax: 20000, intervalMonths: 18, intervalMonthsMax: 24, note: 'DOT 4 - Thay định kỳ tránh ngậm nước', history: [] },
+        { id: '9', name: 'Bố thắng trước & sau', lastOdo: odo, lastDate: today, interval: 10000, intervalMax: 14000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra độ dày phíp bố', history: [] },
+        { id: '10', name: 'Vỏ xe (90/80-17 & 120/70-17)', lastOdo: odo, lastDate: today, interval: 18000, intervalMax: 22000, intervalMonths: 30, intervalMonthsMax: 42, note: 'Kiểm tra gai vỏ và áp suất lốp', history: [] },
+        { id: '11', name: 'Chén cổ & Bố nồi', lastOdo: odo, lastDate: today, interval: 22000, intervalMax: 28000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra độ rơ cổ lái, độ bắt côn', history: [] }
+      ];
+    },
+    underbone: (odo) => {
+      const today = getTodayInputDate();
+      return [
+        { id: '1', name: 'Nhớt máy xe số (0.8L)', lastOdo: odo, lastDate: today, interval: 1500, intervalMax: 2000, intervalMonths: 3, intervalMonthsMax: 5, note: 'JASO MA / MA2 - 10W40 hoặc 15W40', history: [] },
+        { id: '2', name: 'Tăng sên & tra dầu xích', lastOdo: odo, lastDate: today, interval: 800, intervalMax: 1200, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra độ chùng sên, tra dầu hộp xích', history: [] },
+        { id: '3', name: 'Nhông sên dĩa (NSD)', lastOdo: odo, lastDate: today, interval: 14000, intervalMax: 18000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Thay cả bộ khi sên giãn hết nấc tăng', history: [] },
+        { id: '4', name: 'Lọc gió động cơ', lastOdo: odo, lastDate: today, interval: 7000, intervalMax: 10000, intervalMonths: 10, intervalMonthsMax: 14, note: 'Thay mới khi bám bụi đen', history: [] },
+        { id: '5', name: 'Bugi tiêu chuẩn', lastOdo: odo, lastDate: today, interval: 8000, intervalMax: 10000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra đầu sứ và khe hở đánh lửa', history: [] },
+        { id: '6', name: 'Bố thắng trước & sau (Đĩa/Đùm)', lastOdo: odo, lastDate: today, interval: 10000, intervalMax: 15000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra vạch báo mòn má phanh', history: [] },
+        { id: '7', name: 'Vỏ & ruột xe trước/sau', lastOdo: odo, lastDate: today, interval: 16000, intervalMax: 20000, intervalMonths: 30, intervalMonthsMax: 42, note: 'Kiểm tra độ mòn gai và áp suất lốp', history: [] },
+        { id: '8', name: 'Bình ắc quy & Bố nồi', lastOdo: odo, lastDate: today, interval: 22000, intervalMax: 28000, intervalMonths: 20, intervalMonthsMax: 28, note: 'Kiểm tra độ bốc khi sang số, độ nhạy đề', history: [] }
       ];
     },
     scooter: (odo) => {
       const today = getTodayInputDate();
       return [
-        { id: '1', name: 'Nhớt máy xe tay ga', lastOdo: odo, lastDate: today, interval: 2000, intervalMonths: 4, note: '0.8L - JASO MB', history: [] },
-        { id: '2', name: 'Nhớt hộp số (Nhớt láp)', lastOdo: odo, lastDate: today, interval: 6000, intervalMonths: 12, note: 'Thay sau mỗi 3 lần thay nhớt máy', history: [] },
-        { id: '3', name: 'Lọc gió động cơ', lastOdo: odo, lastDate: today, interval: 8000, intervalMonths: 12, note: 'Thay mới khi bám bụi đen', history: [] },
-        { id: '4', name: 'Vệ sinh nồi & kiểm tra dây curoa', lastOdo: odo, lastDate: today, interval: 8000, intervalMonths: 0, note: 'Vệ sinh bố ba càng, bi nồi', history: [] },
-        { id: '5', name: 'Dây curoa truyền động', lastOdo: odo, lastDate: today, interval: 20000, intervalMonths: 24, note: 'Kiểm tra vết nứt mặt trong dây', history: [] },
-        { id: '6', name: 'Nước làm mát', lastOdo: odo, lastDate: today, interval: 15000, intervalMonths: 12, note: 'Thay định kỳ mỗi năm', history: [] },
-        { id: '7', name: 'Bố thắng trước & sau', lastOdo: odo, lastDate: today, interval: 12000, intervalMonths: 0, note: 'Kiểm tra độ mòn má phanh', history: [] },
-        { id: '8', name: 'Vỏ xe không ruột trước & sau', lastOdo: odo, lastDate: today, interval: 18000, intervalMonths: 36, note: 'Bơm đúng áp suất tiêu chuẩn', history: [] }
+        { id: '1', name: 'Nhớt máy xe tay ga', lastOdo: odo, lastDate: today, interval: 1500, intervalMax: 2000, intervalMonths: 3, intervalMonthsMax: 5, note: '0.8L - JASO MB', history: [] },
+        { id: '2', name: 'Nhớt hộp số (Nhớt láp)', lastOdo: odo, lastDate: today, interval: 5000, intervalMax: 6000, intervalMonths: 10, intervalMonthsMax: 14, note: 'Thay sau mỗi 3 lần thay nhớt máy', history: [] },
+        { id: '3', name: 'Lọc gió động cơ', lastOdo: odo, lastDate: today, interval: 7000, intervalMax: 10000, intervalMonths: 10, intervalMonthsMax: 14, note: 'Thay mới khi bám bụi đen', history: [] },
+        { id: '4', name: 'Vệ sinh nồi & kiểm tra dây curoa', lastOdo: odo, lastDate: today, interval: 7000, intervalMax: 9000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Vệ sinh bố ba càng, bi nồi', history: [] },
+        { id: '5', name: 'Dây curoa truyền động', lastOdo: odo, lastDate: today, interval: 18000, intervalMax: 22000, intervalMonths: 20, intervalMonthsMax: 28, note: 'Kiểm tra vết nứt mặt trong dây', history: [] },
+        { id: '6', name: 'Nước làm mát', lastOdo: odo, lastDate: today, interval: 12000, intervalMax: 15000, intervalMonths: 12, intervalMonthsMax: 18, note: 'Thay định kỳ mỗi năm', history: [] },
+        { id: '7', name: 'Bố thắng trước & sau', lastOdo: odo, lastDate: today, interval: 10000, intervalMax: 14000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra độ mòn má phanh', history: [] },
+        { id: '8', name: 'Vỏ xe không ruột trước & sau', lastOdo: odo, lastDate: today, interval: 16000, intervalMax: 20000, intervalMonths: 30, intervalMonthsMax: 42, note: 'Bơm đúng áp suất tiêu chuẩn', history: [] }
+      ];
+    },
+    car: (odo) => {
+      const today = getTodayInputDate();
+      return [
+        { id: '1', name: 'Nhớt động cơ (Ô tô)', lastOdo: odo, lastDate: today, interval: 5000, intervalMax: 8000, intervalMonths: 6, intervalMonthsMax: 8, note: '5.000 km (bán tổng hợp) đến 8.000 km (tổng hợp toàn phần)', history: [] },
+        { id: '2', name: 'Lọc nhớt động cơ', lastOdo: odo, lastDate: today, interval: 8000, intervalMax: 10000, intervalMonths: 10, intervalMonthsMax: 12, note: 'Thay sau mỗi 1-2 lần thay nhớt máy', history: [] },
+        { id: '3', name: 'Đảo lốp & Cân bằng động', lastOdo: odo, lastDate: today, interval: 8000, intervalMax: 10000, intervalMonths: 6, intervalMonthsMax: 8, note: 'Giúp 4 lốp mòn đều, kiểm tra góc đặt bánh xe', history: [] },
+        { id: '4', name: 'Lọc gió điều hòa (Cabin)', lastOdo: odo, lastDate: today, interval: 12000, intervalMax: 15000, intervalMonths: 10, intervalMonthsMax: 14, note: 'Giữ không khí sạch và điều hòa mát sâu', history: [] },
+        { id: '5', name: 'Lọc gió động cơ', lastOdo: odo, lastDate: today, interval: 15000, intervalMax: 20000, intervalMonths: 12, intervalMonthsMax: 18, note: 'Vệ sinh mỗi 5.000 km, thay mới ở 15.000 - 20.000 km', history: [] },
+        { id: '6', name: 'Cần gạt mưa trước & sau', lastOdo: odo, lastDate: today, interval: 15000, intervalMax: 25000, intervalMonths: 12, intervalMonthsMax: 18, note: 'Thay khi gạt để lại vệt nước hoặc kêu rít', history: [] },
+        { id: '7', name: 'Nước làm mát động cơ', lastOdo: odo, lastDate: today, interval: 35000, intervalMax: 45000, intervalMonths: 24, intervalMonthsMax: 30, note: 'Kiểm tra bình nước phụ định kỳ mỗi tháng', history: [] },
+        { id: '8', name: 'Dầu phanh (Dầu thắng)', lastOdo: odo, lastDate: today, interval: 35000, intervalMax: 45000, intervalMonths: 24, intervalMonthsMax: 30, note: 'DOT 3 / DOT 4 - Thay mỗi 2 năm', history: [] },
+        { id: '9', name: 'Má phanh (Bố thắng) trước & sau', lastOdo: odo, lastDate: today, interval: 35000, intervalMax: 50000, intervalMonths: 0, intervalMonthsMax: 0, note: 'Kiểm tra độ dày má phanh mỗi kỳ bảo dưỡng', history: [] },
+        { id: '10', name: 'Dầu hộp số (ATF / CVT / MT)', lastOdo: odo, lastDate: today, interval: 40000, intervalMax: 60000, intervalMonths: 36, intervalMonthsMax: 48, note: 'Kiểm tra sổ tay hãng (40.000 - 60.000 km)', history: [] },
+        { id: '11', name: 'Bình ắc quy (12V)', lastOdo: odo, lastDate: today, interval: 40000, intervalMax: 60000, intervalMonths: 24, intervalMonthsMax: 36, note: 'Đo dòng khởi động CCA mỗi lần bảo dưỡng', history: [] },
+        { id: '12', name: 'Bộ 4 lốp xe ô tô', lastOdo: odo, lastDate: today, interval: 45000, intervalMax: 60000, intervalMonths: 48, intervalMonthsMax: 60, note: 'Thay khi gai lốp tới vạch chỉ thị hoặc 4-5 năm', history: [] }
       ];
     },
     empty: () => []
@@ -639,15 +771,22 @@
 
   let savedData = null;
   try {
-    savedData = JSON.parse(SafeStorage.getItem('moto_multi_v4')) || JSON.parse(SafeStorage.getItem('moto_multi_v3'));
+    savedData = JSON.parse(SafeStorage.getItem('moto_multi_v4'));
   } catch (e) { savedData = null; }
 
   let appData = savedData || {
     activeVehicleId: 'v1',
+    googleWebhookUrl: '',
+    autoCloudBackup: true,
+    autoPushGoogleCal: false,
+    pushedKeys: {},
+    lastCloudSync: '',
+    updatedAt: 0,
     vehicles: [
       {
         id: 'v1',
         name: 'Honda Winner X V3',
+        type: 'sport',
         baseOdo: 25000,
         baseDate: getTodayMidnight(),
         dailyKm: 25,
@@ -657,20 +796,201 @@
     ]
   };
 
+  if (!appData.pushedKeys) appData.pushedKeys = {};
+  if (typeof appData.autoCloudBackup === 'undefined') appData.autoCloudBackup = true;
   appData.vehicles.forEach(v => {
     if (!v.fuelLogs) v.fuelLogs = [];
+    if (!v.type) v.type = 'sport';
     v.parts.forEach(p => {
       if (!p.history) p.history = [];
-      if (!p.lastDate) {
-        p.lastDate = p.history.length > 0 ? p.history[0].date : getTodayInputDate();
-      }
+      if (!p.lastDate) p.lastDate = p.history.length > 0 ? p.history[0].date : getTodayInputDate();
       if (typeof p.intervalMonths === 'undefined') p.intervalMonths = 0;
+      if (typeof p.intervalMax === 'undefined') p.intervalMax = 0;
+      if (typeof p.intervalMonthsMax === 'undefined') p.intervalMonthsMax = 0;
     });
   });
 
-  function saveAppData() {
+  function getVehicleIcon(type) {
+    if (type === 'car') return '🚗';
+    if (type === 'scooter' || type === 'underbone') return '🛵';
+    return '🏍️';
+  }
+
+  let cloudBackupTimer = null;
+
+  function saveAppData(skipCloud = false) {
+    appData.updatedAt = Date.now();
     SafeStorage.setItem('moto_multi_v4', JSON.stringify(appData));
     render();
+
+    if (!skipCloud && appData.googleWebhookUrl && appData.autoCloudBackup) {
+      clearTimeout(cloudBackupTimer);
+      cloudBackupTimer = setTimeout(() => {
+        pushBackupToCloud(true);
+      }, 1500);
+    }
+  }
+
+  async function pushBackupToCloud(silent = false) {
+    if (!appData.googleWebhookUrl) {
+      if (!silent) alert('Vui lòng dán link Google Apps Script trước!');
+      return;
+    }
+    try {
+      if (!silent) showToast('⏳ Đang sao lưu lên Google Drive...');
+      const dataToSave = {
+        activeVehicleId: appData.activeVehicleId,
+        vehicles: appData.vehicles,
+        pushedKeys: appData.pushedKeys,
+        updatedAt: appData.updatedAt || Date.now()
+      };
+      await fetch(appData.googleWebhookUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'backup', data: dataToSave })
+      });
+      appData.lastCloudSync = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + getTodayInputDate();
+      SafeStorage.setItem('moto_multi_v4', JSON.stringify(appData));
+      updateCloudSyncLabel();
+      if (!silent) showToast('✅ Đã sao lưu thành công lên Google Drive!');
+    } catch (e) {
+      if (!silent) alert('Lỗi kết nối tới Google Drive. Hãy kiểm tra lại mạng!');
+    }
+  }
+
+  async function pullBackupFromCloud(silent = false) {
+    if (!appData.googleWebhookUrl) {
+      if (!silent) alert('Vui lòng dán link Google Apps Script trước!');
+      return;
+    }
+    try {
+      if (!silent) showToast('⏳ Đang kiểm tra dữ liệu trên Google Drive...');
+      const res = await fetch(appData.googleWebhookUrl, { method: 'GET' });
+      const json = await res.json();
+      if (json.status === 'ok' && json.data && Array.isArray(json.data.vehicles)) {
+        const cloudUpdated = json.data.updatedAt || 0;
+        const localUpdated = appData.updatedAt || 0;
+
+        if (silent && cloudUpdated <= localUpdated) return;
+
+        appData.vehicles = json.data.vehicles;
+        appData.activeVehicleId = json.data.activeVehicleId || appData.vehicles[0].id;
+        if (json.data.pushedKeys) appData.pushedKeys = json.data.pushedKeys;
+        appData.updatedAt = cloudUpdated;
+        appData.lastCloudSync = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + getTodayInputDate();
+        SafeStorage.setItem('moto_multi_v4', JSON.stringify(appData));
+        updateCloudSyncLabel();
+        render();
+        showToast('☁️ Đã đồng bộ dữ liệu mới nhất từ Google Drive!');
+      } else if (!silent) {
+        showToast('ℹ️ Chưa có bản sao lưu nào trên Google Drive.');
+      }
+    } catch (e) {
+      if (!silent) alert('Không tải được dữ liệu. Hãy đảm bảo bạn đã triển khai phiên bản mới cho Google Apps Script (hàm doGet).');
+    }
+  }
+
+  function updateCloudSyncLabel() {
+    const el = document.getElementById('lastCloudSyncInfo');
+    if (el) {
+      el.innerText = appData.lastCloudSync ? `Đồng bộ gần nhất: ${appData.lastCloudSync}` : 'Chưa đồng bộ đám mây';
+    }
+  }
+
+  function openGoogleCloudModal() {
+    document.getElementById('googleWebhookInput').value = appData.googleWebhookUrl || '';
+    document.getElementById('autoCloudBackup').checked = !!appData.autoCloudBackup;
+    document.getElementById('autoPushGoogleCal').checked = !!appData.autoPushGoogleCal;
+    updateCloudSyncLabel();
+    document.getElementById('googleCloudModal').classList.add('active');
+  }
+
+  function saveGoogleCloudSettings() {
+    const url = document.getElementById('googleWebhookInput').value.trim();
+    if (url && !url.startsWith('https://script.google.com/')) {
+      return alert('Link hợp lệ phải bắt đầu bằng https://script.google.com/...');
+    }
+    const isNewUrl = url && url !== appData.googleWebhookUrl;
+    appData.googleWebhookUrl = url;
+    appData.autoCloudBackup = document.getElementById('autoCloudBackup').checked;
+    appData.autoPushGoogleCal = document.getElementById('autoPushGoogleCal').checked;
+    closeModals();
+    SafeStorage.setItem('moto_multi_v4', JSON.stringify(appData));
+    render();
+
+    if (isNewUrl) {
+      if (confirm('Đã kết nối Google! Bạn có muốn tải dữ liệu xe đã sao lưu từ Google Drive về máy này không?\n(Bấm Hủy nếu muốn đẩy dữ liệu trên máy này lên Drive)')) {
+        pullBackupFromCloud(false);
+      } else {
+        pushBackupToCloud(false);
+      }
+    } else {
+      showToast('✅ Đã lưu cấu hình đồng bộ!');
+    }
+  }
+
+  async function pushEventToGoogleCalendar(partId, partName, targetDateObj, targetOdoText, silent = false) {
+    const v = getActiveVehicle();
+    const isoDate = toISODateStr(targetDateObj);
+    const title = `Bảo dưỡng ${v.name}: ${partName}`;
+    const description = `Dự kiến đến khoảng thay thế/kiểm tra ${partName}${targetOdoText ? ` (${targetOdoText})` : ''}.`;
+
+    if (appData.googleWebhookUrl) {
+      try {
+        if (!silent) showToast('⏳ Đang đẩy lịch sang Google Calendar...');
+        await fetch(appData.googleWebhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'calendar', title, date: isoDate, description })
+        });
+        const pushKey = `${v.id}_${partId}_${isoDate}`;
+        appData.pushedKeys[pushKey] = true;
+        saveAppData();
+        if (!silent) {
+          showToast(`✅ Đã thêm "${partName}" vào Google Lịch!`);
+        }
+      } catch (err) {
+        if (!silent) alert('Không thể kết nối tới Google Apps Script.');
+      }
+    } else {
+      const ymd = isoDate.replace(/-/g, '');
+      const nextDay = new Date(targetDateObj.getTime() + 86400000);
+      const nextYmd = toISODateStr(nextDay).replace(/-/g, '');
+      const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${ymd}/${nextYmd}&details=${encodeURIComponent(description)}`;
+      window.open(gcalUrl, '_blank');
+    }
+  }
+
+  async function removeEventFromGoogleCalendar(partId, partName, targetDateObj) {
+    const v = getActiveVehicle();
+    const isoDate = toISODateStr(targetDateObj);
+    const title = `Bảo dưỡng ${v.name}: ${partName}`;
+    const pushKey = `${v.id}_${partId}_${isoDate}`;
+
+    if (!confirm(`Xóa lịch nhắc "${partName}" (ngày ${formatDateVN(isoDate)}) khỏi Google Lịch?`)) return;
+
+    if (appData.googleWebhookUrl) {
+      try {
+        showToast('⏳ Đang xóa sự kiện trên Google Calendar...');
+        await fetch(appData.googleWebhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'delete_calendar', title, date: isoDate })
+        });
+        delete appData.pushedKeys[pushKey];
+        saveAppData();
+        showToast(`🗑️ Đã xóa lịch nhắc "${partName}"!`);
+      } catch (err) {
+        alert('Không thể kết nối tới Google Apps Script để xóa sự kiện.');
+      }
+    } else {
+      delete appData.pushedKeys[pushKey];
+      saveAppData();
+      showToast('Đã gỡ trạng thái đặt lịch.');
+    }
   }
 
   function getActiveVehicle() {
@@ -716,50 +1036,6 @@
     saveAppData();
   }
 
-  // --- Xuất file .ics thêm vào Lịch điện thoại ---
-  function downloadCalendarReminder(partName, targetDateObj, targetOdo) {
-    const v = getActiveVehicle();
-    const yyyy = targetDateObj.getFullYear();
-    const mm = String(targetDateObj.getMonth() + 1).padStart(2, '0');
-    const dd = String(targetDateObj.getDate()).padStart(2, '0');
-    const dateStr = `${yyyy}${mm}${dd}`;
-
-    const nextDay = new Date(targetDateObj.getTime() + 86400000);
-    const nY = nextDay.getFullYear();
-    const nM = String(nextDay.getMonth() + 1).padStart(2, '0');
-    const nD = String(nextDay.getDate()).padStart(2, '0');
-    const nextDateStr = `${nY}${nM}${nD}`;
-
-    const icsContent = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//SoBaoDuongXe//VN',
-      'BEGIN:VEVENT',
-      `DTSTART;VALUE=DATE:${dateStr}`,
-      `DTEND;VALUE=DATE:${nextDateStr}`,
-      `SUMMARY:Bảo dưỡng ${v.name}: ${partName}`,
-      `DESCRIPTION:Dự kiến đến hạn thay ${partName}${targetOdo ? ` quanh mốc ${targetOdo.toLocaleString()} km` : ''}.`,
-      'BEGIN:VALARM',
-      'TRIGGER:-P1D',
-      'ACTION:DISPLAY',
-      `DESCRIPTION:Ngày mai đến hạn bảo dưỡng ${partName}`,
-      'END:VALARM',
-      'END:VEVENT',
-      'END:VCALENDAR'
-    ].join('\r\n');
-
-    const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `nhac_bao_duong_${partName.replace(/\s+/g, '_')}.ics`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  }
-
-  // --- Replace & History ---
   function openReplaceModal(partId, histId = null) {
     const v = getActiveVehicle();
     const est = getCurrentEstimatedOdo(v);
@@ -884,7 +1160,6 @@
     openHistoryModal(partId);
   }
 
-  // --- Fuel Logs Logic ---
   function openFuelModal() {
     const v = getActiveVehicle();
     const est = getCurrentEstimatedOdo(v);
@@ -907,7 +1182,6 @@
     if (price <= 0 && liters <= 0) return alert('Vui lòng nhập số tiền hoặc số lít xăng!');
 
     v.fuelLogs.push({ id: 'f_' + Date.now(), odo, date, price, liters, fullTank });
-    // Tự động đồng bộ ODO xe nếu ODO đổ xăng lớn hơn ODO hiện tại
     const est = getCurrentEstimatedOdo(v);
     if (odo > est.currentOdo) {
       v.baseOdo = odo;
@@ -924,7 +1198,6 @@
     saveAppData();
   }
 
-  // --- Part Modal ---
   function openPartModal(id = null) {
     const v = getActiveVehicle();
     const est = getCurrentEstimatedOdo(v);
@@ -938,7 +1211,9 @@
       document.getElementById('pLastOdo').value = p.lastOdo;
       document.getElementById('pLastDate').value = p.lastDate || getTodayInputDate();
       document.getElementById('pInterval').value = (p.interval && p.interval > 0) ? p.interval : '';
+      document.getElementById('pIntervalMax').value = (p.intervalMax && p.intervalMax > 0) ? p.intervalMax : '';
       document.getElementById('pIntervalMonths').value = (p.intervalMonths && p.intervalMonths > 0) ? p.intervalMonths : '';
+      document.getElementById('pIntervalMonthsMax').value = (p.intervalMonthsMax && p.intervalMonthsMax > 0) ? p.intervalMonthsMax : '';
       document.getElementById('pNote').value = p.note || '';
     } else {
       document.getElementById('pModalTitle').innerText = 'Thêm phụ tùng mới';
@@ -947,7 +1222,9 @@
       document.getElementById('pLastOdo').value = est.currentOdo;
       document.getElementById('pLastDate').value = getTodayInputDate();
       document.getElementById('pInterval').value = '';
+      document.getElementById('pIntervalMax').value = '';
       document.getElementById('pIntervalMonths').value = '';
+      document.getElementById('pIntervalMonthsMax').value = '';
       document.getElementById('pNote').value = '';
     }
     modal.classList.add('active');
@@ -959,19 +1236,32 @@
     const name = document.getElementById('pName').value.trim();
     const lastOdo = parseInt(document.getElementById('pLastOdo').value, 10) || 0;
     const lastDate = document.getElementById('pLastDate').value || getTodayInputDate();
-    const rawInterval = document.getElementById('pInterval').value.trim();
-    const interval = rawInterval === '' ? 0 : (Math.max(0, parseInt(rawInterval, 10) || 0));
-    const rawMonths = document.getElementById('pIntervalMonths').value.trim();
-    const intervalMonths = rawMonths === '' ? 0 : (Math.max(0, parseInt(rawMonths, 10) || 0));
+
+    const rawMinKm = document.getElementById('pInterval').value.trim();
+    const rawMaxKm = document.getElementById('pIntervalMax').value.trim();
+    let interval = rawMinKm === '' ? 0 : Math.max(0, parseInt(rawMinKm, 10) || 0);
+    let intervalMax = rawMaxKm === '' ? 0 : Math.max(0, parseInt(rawMaxKm, 10) || 0);
+    if (interval === 0 && intervalMax > 0) { interval = intervalMax; intervalMax = 0; }
+    if (intervalMax > 0 && intervalMax <= interval) intervalMax = 0;
+
+    const rawMinM = document.getElementById('pIntervalMonths').value.trim();
+    const rawMaxM = document.getElementById('pIntervalMonthsMax').value.trim();
+    let intervalMonths = rawMinM === '' ? 0 : Math.max(0, parseInt(rawMinM, 10) || 0);
+    let intervalMonthsMax = rawMaxM === '' ? 0 : Math.max(0, parseInt(rawMaxM, 10) || 0);
+    if (intervalMonths === 0 && intervalMonthsMax > 0) { intervalMonths = intervalMonthsMax; intervalMonthsMax = 0; }
+    if (intervalMonthsMax > 0 && intervalMonthsMax <= intervalMonths) intervalMonthsMax = 0;
+
     const note = document.getElementById('pNote').value.trim();
 
     if (!name) return alert('Vui lòng nhập tên phụ tùng!');
 
     if (id) {
       const idx = v.parts.findIndex(p => p.id === id);
-      if (idx > -1) v.parts[idx] = { ...v.parts[idx], name, lastOdo, lastDate, interval, intervalMonths, note };
+      if (idx > -1) {
+        v.parts[idx] = { ...v.parts[idx], name, lastOdo, lastDate, interval, intervalMax, intervalMonths, intervalMonthsMax, note };
+      }
     } else {
-      v.parts.push({ id: 'p_' + Date.now(), name, lastOdo, lastDate, interval, intervalMonths, note, history: [] });
+      v.parts.push({ id: 'p_' + Date.now(), name, lastOdo, lastDate, interval, intervalMax, intervalMonths, intervalMonthsMax, note, history: [] });
     }
     closeModals();
     saveAppData();
@@ -985,7 +1275,6 @@
     }
   }
 
-  // --- Vehicle & ODO Modals ---
   function openVehicleModal(isEdit) {
     const modal = document.getElementById('vehicleModal');
     const v = getActiveVehicle();
@@ -1003,7 +1292,7 @@
       document.getElementById('vModalTitle').innerText = 'Thêm xe mới';
       document.getElementById('vName').value = '';
       document.getElementById('vOdo').value = '';
-      document.getElementById('vDailyKm').value = '20';
+      document.getElementById('vDailyKm').value = '25';
       document.getElementById('vTemplateGroup').style.display = 'block';
       document.getElementById('btnDeleteVehicle').style.display = 'none';
     }
@@ -1028,7 +1317,14 @@
       const tpl = document.getElementById('vTemplate').value;
       const newId = 'v_' + Date.now();
       appData.vehicles.push({
-        id: newId, name, baseOdo: odo, baseDate: getTodayMidnight(), dailyKm, parts: TEMPLATES[tpl](odo), fuelLogs: []
+        id: newId,
+        name,
+        type: tpl,
+        baseOdo: odo,
+        baseDate: getTodayMidnight(),
+        dailyKm,
+        parts: TEMPLATES[tpl](odo),
+        fuelLogs: []
       });
       appData.activeVehicleId = newId;
     }
@@ -1105,12 +1401,119 @@
     document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
   }
 
-  // --- Render Main ---
+  // --- Đánh giá trạng thái hỗ trợ Khoảng (Min - Max) ---
+  function evaluateParts(v, est) {
+    const todayMs = getTodayMidnight();
+    const msPerDay = 24 * 60 * 60 * 1000;
+
+    return [...v.parts].map(p => {
+      if (!p.history) p.history = [];
+      const usedKm = Math.max(0, est.currentOdo - p.lastOdo);
+      const hasKmCycle = p.interval && p.interval > 0;
+      const hasTimeCycle = p.intervalMonths && p.intervalMonths > 0;
+
+      if (!hasKmCycle && !hasTimeCycle) {
+        return { ...p, usedKm, hasCycle: false, status: 'ok', urgencyDays: Infinity };
+      }
+
+      // 1. Đánh giá theo Km (Khoảng minKm -> maxKm)
+      let kmStatus = 'ok', kmMin = 0, kmMax = 0, hasKmRange = false;
+      let kmRemainingToMin = Infinity, kmRemainingToMax = Infinity;
+      let kmPct = 0, kmMinMarkPct = 0, kmDaysToMin = Infinity, kmDaysToMax = Infinity;
+      let kmMinDate = null, kmMaxDate = null;
+
+      if (hasKmCycle) {
+        kmMin = p.interval;
+        kmMax = (p.intervalMax && p.intervalMax > kmMin) ? p.intervalMax : kmMin;
+        hasKmRange = kmMax > kmMin;
+        kmRemainingToMin = kmMin - usedKm;
+        kmRemainingToMax = kmMax - usedKm;
+
+        kmPct = Math.min(100, Math.max(0, (usedKm / kmMax) * 100));
+        kmMinMarkPct = hasKmRange ? Math.round((kmMin / kmMax) * 100) : 0;
+
+        if (kmRemainingToMax <= 0) {
+          kmStatus = 'danger';
+        } else if (hasKmRange && kmRemainingToMin <= 0) {
+          kmStatus = 'warn'; // Đang nằm trong khoảng khuyến nghị thay
+        } else if (usedKm / kmMin >= 0.85 || kmRemainingToMin <= 250) {
+          kmStatus = 'warn';
+        }
+
+        if (v.dailyKm > 0) {
+          kmDaysToMin = Math.ceil(kmRemainingToMin / v.dailyKm);
+          kmDaysToMax = Math.ceil(kmRemainingToMax / v.dailyKm);
+          kmMinDate = new Date(todayMs + kmDaysToMin * msPerDay);
+          kmMaxDate = new Date(todayMs + kmDaysToMax * msPerDay);
+        }
+      }
+
+      // 2. Đánh giá theo Thời gian (Khoảng minMonths -> maxMonths)
+      let timeStatus = 'ok', mMin = 0, mMax = 0, hasTimeRange = false;
+      let timeDaysToMin = Infinity, timeDaysToMax = Infinity;
+      let timePct = 0, timeMinMarkPct = 0, timeMinDate = null, timeMaxDate = null;
+
+      if (hasTimeCycle) {
+        mMin = p.intervalMonths;
+        mMax = (p.intervalMonthsMax && p.intervalMonthsMax > mMin) ? p.intervalMonthsMax : mMin;
+        hasTimeRange = mMax > mMin;
+
+        timeMinDate = addMonthsToDateStr(p.lastDate, mMin);
+        timeMaxDate = addMonthsToDateStr(p.lastDate, mMax);
+
+        const startMs = p.lastDate ? new Date(p.lastDate + 'T00:00:00').getTime() : todayMs;
+        const totalMaxDur = Math.max(msPerDay, timeMaxDate.getTime() - startMs);
+        const totalMinDur = Math.max(msPerDay, timeMinDate.getTime() - startMs);
+        const elapsed = Math.max(0, todayMs - startMs);
+
+        timeDaysToMin = Math.ceil((timeMinDate.getTime() - todayMs) / msPerDay);
+        timeDaysToMax = Math.ceil((timeMaxDate.getTime() - todayMs) / msPerDay);
+
+        timePct = Math.min(100, Math.max(0, (elapsed / totalMaxDur) * 100));
+        timeMinMarkPct = hasTimeRange ? Math.round((totalMinDur / totalMaxDur) * 100) : 0;
+
+        if (timeDaysToMax <= 0) {
+          timeStatus = 'danger';
+        } else if (hasTimeRange && timeDaysToMin <= 0) {
+          timeStatus = 'warn'; // Đang nằm trong khoảng tháng khuyến nghị thay
+        } else if (elapsed / totalMinDur >= 0.85 || timeDaysToMin <= 15) {
+          timeStatus = 'warn';
+        }
+      }
+
+      const rank = { danger: 3, warn: 2, ok: 1 };
+      const finalStatus = rank[timeStatus] > rank[kmStatus] ? timeStatus : kmStatus;
+      const urgencyDays = Math.min(kmDaysToMin, timeDaysToMin);
+      const bestDueDate = (timeMinDate && (!kmMinDate || timeMinDate < kmMinDate)) ? timeMinDate : kmMinDate;
+      const bestMaxDate = (timeMaxDate && (!kmMaxDate || timeMaxDate < kmMaxDate)) ? timeMaxDate : kmMaxDate;
+
+      const useTimeBar = timePct > kmPct;
+      const pct = useTimeBar ? timePct : kmPct;
+      const minMarkPct = useTimeBar ? timeMinMarkPct : kmMinMarkPct;
+
+      return {
+        ...p, usedKm, hasCycle: true, hasKmCycle, hasTimeCycle,
+        kmMin, kmMax, hasKmRange, kmRemainingToMin, kmRemainingToMax, kmDaysToMin, kmDaysToMax, kmMinDate, kmMaxDate,
+        mMin, mMax, hasTimeRange, timeDaysToMin, timeDaysToMax, timeMinDate, timeMaxDate,
+        bestDueDate, bestMaxDate, pct, minMarkPct, status: finalStatus, urgencyDays
+      };
+    });
+  }
+
   function render() {
     const selectEl = document.getElementById('vehicleSelect');
     selectEl.innerHTML = appData.vehicles.map(v =>
-      `<option value="${v.id}" ${v.id === appData.activeVehicleId ? 'selected' : ''}>🏍️ ${v.name}</option>`
+      `<option value="${v.id}" ${v.id === appData.activeVehicleId ? 'selected' : ''}>${getVehicleIcon(v.type)} ${v.name}</option>`
     ).join('');
+
+    const cloudBtn = document.getElementById('btnCloudSync');
+    if (appData.googleWebhookUrl) {
+      cloudBtn.classList.add('cloud-linked');
+      cloudBtn.innerText = '☁️✓';
+    } else {
+      cloudBtn.classList.remove('cloud-linked');
+      cloudBtn.innerText = '☁️';
+    }
 
     const v = getActiveVehicle();
     const est = getCurrentEstimatedOdo(v);
@@ -1128,7 +1531,6 @@
   }
 
   function renderPartsView(v, est) {
-    // Tạo danh sách các năm có phát sinh chi phí
     const yearsSet = new Set([new Date().getFullYear().toString()]);
     v.parts.forEach(p => {
       (p.history || []).forEach(h => {
@@ -1143,77 +1545,41 @@
 
     const selectedYear = yearSelect.value || 'all';
     const todayMs = getTodayMidnight();
-    const msPerDay = 24 * 60 * 60 * 1000;
 
     let danger = 0, warn = 0, ok = 0, filteredCost = 0;
-
-    const processed = [...v.parts].map(p => {
-      if (!p.history) p.history = [];
-      p.history.forEach(h => {
+    v.parts.forEach(p => {
+      (p.history || []).forEach(h => {
         if (selectedYear === 'all' || (h.date && h.date.startsWith(selectedYear))) {
           filteredCost += (Number(h.price) || 0);
         }
       });
+    });
 
-      const usedKm = Math.max(0, est.currentOdo - p.lastOdo);
-      const hasKmCycle = p.interval && p.interval > 0;
-      const hasTimeCycle = p.intervalMonths && p.intervalMonths > 0;
-
-      if (!hasKmCycle && !hasTimeCycle) {
-        ok++;
-        return { ...p, usedKm, hasCycle: false, status: 'ok', urgencyDays: Infinity };
-      }
-
-      // Đánh giá theo Km
-      let kmStatus = 'ok', kmRemaining = Infinity, kmPct = 0, kmDaysLeft = Infinity, kmDueDate = null;
-      if (hasKmCycle) {
-        kmRemaining = p.interval - usedKm;
-        kmPct = Math.min(100, Math.max(0, (usedKm / p.interval) * 100));
-        if (kmRemaining <= 0) kmStatus = 'danger';
-        else if (kmPct >= 80 || kmRemaining <= 300) kmStatus = 'warn';
-
-        if (v.dailyKm > 0) {
-          kmDaysLeft = Math.ceil(kmRemaining / v.dailyKm);
-          kmDueDate = new Date(todayMs + kmDaysLeft * msPerDay);
-        }
-      }
-
-      // Đánh giá theo Thời gian (Tháng)
-      let timeStatus = 'ok', timeDaysLeft = Infinity, timePct = 0, timeDueDate = null;
-      if (hasTimeCycle) {
-        timeDueDate = addMonthsToDateStr(p.lastDate, p.intervalMonths);
-        const startMs = p.lastDate ? new Date(p.lastDate + 'T00:00:00').getTime() : todayMs;
-        const totalDuration = Math.max(msPerDay, timeDueDate.getTime() - startMs);
-        const elapsed = Math.max(0, todayMs - startMs);
-        timeDaysLeft = Math.ceil((timeDueDate.getTime() - todayMs) / msPerDay);
-        timePct = Math.min(100, Math.max(0, (elapsed / totalDuration) * 100));
-
-        if (timeDaysLeft <= 0) timeStatus = 'danger';
-        else if (timePct >= 85 || timeDaysLeft <= 15) timeStatus = 'warn';
-      }
-
-      // Gộp trạng thái (cái nào tới trước thì ưu tiên cảnh báo)
-      const rank = { danger: 3, warn: 2, ok: 1 };
-      const finalStatus = rank[timeStatus] > rank[kmStatus] ? timeStatus : kmStatus;
-      if (finalStatus === 'danger') danger++;
-      else if (finalStatus === 'warn') warn++;
+    const evaluated = evaluateParts(v, est);
+    evaluated.forEach(p => {
+      if (p.status === 'danger') danger++;
+      else if (p.status === 'warn') warn++;
       else ok++;
 
-      const urgencyDays = Math.min(kmDaysLeft, timeDaysLeft);
-      const bestDueDate = (timeDueDate && (!kmDueDate || timeDueDate < kmDueDate)) ? timeDueDate : kmDueDate;
-      const pct = Math.max(kmPct, timePct);
+      if (appData.googleWebhookUrl && appData.autoPushGoogleCal && p.hasCycle && (p.status === 'danger' || p.status === 'warn')) {
+        const targetDate = p.bestDueDate || new Date(todayMs);
+        const isoDate = toISODateStr(targetDate);
+        const pushKey = `${v.id}_${p.id}_${isoDate}`;
+        if (!appData.pushedKeys[pushKey]) {
+          const targetOdoText = p.hasKmCycle
+            ? (p.hasKmRange ? `${(p.lastOdo + p.kmMin).toLocaleString()} – ${(p.lastOdo + p.kmMax).toLocaleString()} km` : `${(p.lastOdo + p.kmMin).toLocaleString()} km`)
+            : '';
+          pushEventToGoogleCalendar(p.id, p.name, targetDate, targetOdoText, true);
+        }
+      }
+    });
 
-      return {
-        ...p, usedKm, hasCycle: true, hasKmCycle, hasTimeCycle,
-        kmRemaining, kmDaysLeft, timeDaysLeft, timeDueDate, bestDueDate,
-        pct, status: finalStatus, urgencyDays
-      };
-    }).sort((a, b) => {
+    const sorted = evaluated.sort((a, b) => {
       if (a.hasCycle && !b.hasCycle) return -1;
       if (!a.hasCycle && b.hasCycle) return 1;
       if (!a.hasCycle && !b.hasCycle) return b.usedKm - a.usedKm;
       if (a.urgencyDays !== b.urgencyDays) return a.urgencyDays - b.urgencyDays;
-      return a.kmRemaining - b.kmRemaining;
+      return a.kmRemainingToMin - b.kmRemainingToMin;
     });
 
     document.getElementById('countDanger').innerText = danger;
@@ -1230,7 +1596,7 @@
       filterBar.classList.add('visible');
       const labels = {
         danger: `Đang lọc: 🔴 Quá hạn (${danger} món)`,
-        warn: `Đang lọc: 🟡 Sắp đến hạn (${warn} món)`,
+        warn: `Đang lọc: 🟡 Trong khoảng / Sắp tới (${warn} món)`,
         ok: `Đang lọc: 🟢 Ổn định (${ok} món)`
       };
       document.getElementById('filterLabel').innerText = labels[activeFilter];
@@ -1239,7 +1605,7 @@
     }
 
     const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-    const filteredList = processed.filter(p => {
+    const filteredList = sorted.filter(p => {
       if (activeFilter !== 'all' && p.status !== activeFilter) return false;
       if (query) {
         const inName = p.name.toLowerCase().includes(query);
@@ -1289,58 +1655,112 @@
         `;
       }
 
+      // Nhãn chu kỳ cài đặt (VD: 2.000 - 2.500 km • 4 - 6 tháng)
+      let cycleBadges = [];
+      if (p.hasKmCycle) {
+        cycleBadges.push(p.hasKmRange ? `${p.kmMin.toLocaleString()} – ${p.kmMax.toLocaleString()} km` : `${p.kmMin.toLocaleString()} km`);
+      }
+      if (p.hasTimeCycle) {
+        cycleBadges.push(p.hasTimeRange ? `${p.mMin} – ${p.mMax} tháng` : `${p.mMin} tháng`);
+      }
+      const cycleTagHtml = `<div style="margin-bottom:4px;"><span class="cycle-tag">🔄 Chu kỳ: ${cycleBadges.join(' • ')}</span></div>`;
+
       // Nhãn trạng thái góc phải
       let pillText = '';
-      if (p.hasKmCycle && p.kmRemaining <= 0) {
-        pillText = `Quá hạn ${Math.abs(p.kmRemaining).toLocaleString()} km`;
-      } else if (p.hasTimeCycle && p.timeDaysLeft <= 0) {
-        pillText = `Quá hạn ${Math.abs(p.timeDaysLeft)} ngày`;
-      } else if (p.hasKmCycle && (!p.hasTimeCycle || p.kmDaysLeft <= p.timeDaysLeft)) {
-        pillText = `Còn ${p.kmRemaining.toLocaleString()} km`;
+      if (p.hasKmCycle && p.kmRemainingToMax <= 0) {
+        pillText = `Quá hạn ${Math.abs(p.kmRemainingToMax).toLocaleString()} km`;
+      } else if (p.hasTimeCycle && p.timeDaysToMax <= 0) {
+        pillText = `Quá hạn ${Math.abs(p.timeDaysToMax)} ngày`;
+      } else if (p.hasKmCycle && p.hasKmRange && p.kmRemainingToMin <= 0) {
+        pillText = `Trong khoảng thay (còn ${p.kmRemainingToMax.toLocaleString()} km)`;
+      } else if (p.hasTimeCycle && p.hasTimeRange && p.timeDaysToMin <= 0) {
+        pillText = `Trong khoảng thay (còn ${p.timeDaysToMax} ngày)`;
+      } else if (p.hasKmCycle && (!p.hasTimeCycle || p.kmDaysToMin <= p.timeDaysToMin)) {
+        pillText = p.hasKmRange
+          ? `Còn ${p.kmRemainingToMin.toLocaleString()} – ${p.kmRemainingToMax.toLocaleString()} km`
+          : `Còn ${p.kmRemainingToMin.toLocaleString()} km`;
       } else {
-        pillText = `Còn ${p.timeDaysLeft} ngày`;
+        pillText = p.hasTimeRange
+          ? `Còn ${p.timeDaysToMin} – ${p.timeDaysToMax} ngày`
+          : `Còn ${p.timeDaysToMin} ngày`;
       }
       const pillClass = p.status === 'danger' ? 'status-danger' : (p.status === 'warn' ? 'status-warn' : 'status-ok');
 
-      // Hộp dự báo ngày + nút Đặt lịch
+      // Hộp dự báo ngày
       let forecastText = '';
       const calTargetDate = p.bestDueDate || new Date(todayMs);
-      const targetOdoForCal = p.hasKmCycle ? (p.lastOdo + p.interval) : 0;
+      const targetOdoText = p.hasKmCycle
+        ? (p.hasKmRange ? `${(p.lastOdo + p.kmMin).toLocaleString()} – ${(p.lastOdo + p.kmMax).toLocaleString()} km` : `${(p.lastOdo + p.kmMin).toLocaleString()} km`)
+        : '';
 
       if (p.status === 'danger') {
-        forecastText = `<span>⚠️ <strong>Đã đến hạn bảo dưỡng</strong></span>`;
+        forecastText = `<span>⚠️ <strong>Đã vượt mốc tối đa</strong></span>`;
+      } else if ((p.hasKmRange && p.kmRemainingToMin <= 0) || (p.hasTimeRange && p.timeDaysToMin <= 0)) {
+        const maxStr = p.bestMaxDate ? p.bestMaxDate.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+        forecastText = `<span>🟡 <strong>Đang trong khoảng thay</strong>${maxStr ? ` (hạn chót ${maxStr})` : ''}</span>`;
       } else if (p.bestDueDate) {
-        const dueStr = p.bestDueDate.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
-        const daysLeft = Math.max(0, p.urgencyDays);
-        forecastText = `<span>📅 Dự kiến: <strong>${dueStr}</strong> (~${daysLeft} ngày)</span>`;
+        const minStr = p.bestDueDate.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const maxStr = (p.bestMaxDate && p.bestMaxDate.getTime() > p.bestDueDate.getTime())
+          ? p.bestMaxDate.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })
+          : '';
+        forecastText = maxStr
+          ? `<span>📅 Dự kiến: <strong>${minStr} – ${maxStr}</strong></span>`
+          : `<span>📅 Dự kiến: <strong>${minStr}</strong> (~${Math.max(0, p.urgencyDays)} ngày)</span>`;
       } else {
         forecastText = `<span>📅 Nhập mức chạy/ngày để dự báo ngày</span>`;
       }
 
-      const calBtnHtml = `<button class="btn-cal" onclick="downloadCalendarReminder('${p.name.replace(/'/g, "\\'")}', new Date(${calTargetDate.getTime()}), ${targetOdoForCal})">📅 Đặt lịch</button>`;
+      const escapedName = p.name.replace(/'/g, "\\'");
+      const escapedOdoText = targetOdoText.replace(/'/g, "\\'");
+      const pushKey = `${v.id}_${p.id}_${toISODateStr(calTargetDate)}`;
+      const isSynced = !!appData.pushedKeys[pushKey];
 
-      // Dòng thông tin mốc tiếp theo
-      let nextMilestoneParts = [];
-      if (p.hasKmCycle) nextMilestoneParts.push(`${(p.lastOdo + p.interval).toLocaleString()} km`);
-      if (p.hasTimeCycle && p.timeDueDate) {
-        nextMilestoneParts.push(p.timeDueDate.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }));
+      let calBtnHtml = '';
+      if (isSynced) {
+        calBtnHtml = `
+          <div class="cal-group">
+            <span class="btn-cal synced">✓ Đã gửi Lịch</span>
+            <button class="btn-cal-del" onclick="removeEventFromGoogleCalendar('${p.id}', '${escapedName}', new Date(${calTargetDate.getTime()}))" title="Xóa sự kiện khỏi Google Lịch">✕ Xóa lịch</button>
+          </div>
+        `;
+      } else {
+        const calBtnLabel = appData.googleWebhookUrl ? '📅 Đẩy sang Lịch' : '📅 Đặt lịch';
+        calBtnHtml = `<button class="btn-cal" onclick="pushEventToGoogleCalendar('${p.id}', '${escapedName}', new Date(${calTargetDate.getTime()}), '${escapedOdoText}')">${calBtnLabel}</button>`;
       }
+
+      let nextMilestoneParts = [];
+      if (p.hasKmCycle) {
+        nextMilestoneParts.push(p.hasKmRange
+          ? `${(p.lastOdo + p.kmMin).toLocaleString()} – ${(p.lastOdo + p.kmMax).toLocaleString()} km`
+          : `${(p.lastOdo + p.kmMin).toLocaleString()} km`);
+      }
+      if (p.hasTimeCycle && p.timeMinDate) {
+        const d1 = p.timeMinDate.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const d2 = p.hasTimeRange && p.timeMaxDate ? p.timeMaxDate.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+        nextMilestoneParts.push(d2 ? `${d1} – ${d2}` : d1);
+      }
+
+      const minMarkHtml = p.minMarkPct > 0 ? `<div class="progress-min-mark" style="left:${p.minMarkPct}%" title="Mốc bắt đầu khoảng thay"></div>` : '';
 
       return `
         <div class="card ${p.status}">
           <div class="card-header">
             <div>
               <div class="card-title">${p.name}</div>
+              ${cycleTagHtml}
               ${p.note ? `<div class="card-note">${p.note}</div>` : ''}
               ${lastReplaceTag}
             </div>
             <span class="status-pill ${pillClass}">${pillText}</span>
           </div>
           <div class="forecast-box">${forecastText}${calBtnHtml}</div>
-          <div class="progress-bg"><div class="progress-fill" style="width:${p.pct}%"></div></div>
+          <div class="progress-bg">
+            ${minMarkHtml}
+            <div class="progress-fill" style="width:${p.pct}%"></div>
+          </div>
           <div class="meta">
             <span>Thay lúc: ${p.lastOdo.toLocaleString()} km</span>
-            <span>Mốc tiếp: ${nextMilestoneParts.join(' hoặc ')}</span>
+            <span>Mốc tiếp: ${nextMilestoneParts.join(' | ')}</span>
           </div>
           <div class="actions">
             <button class="btn btn-reset" onclick="openReplaceModal('${p.id}')">✓ Đã thay mới</button>
@@ -1358,7 +1778,6 @@
     const totalMoney = logs.reduce((s, x) => s + (Number(x.price) || 0), 0);
     document.getElementById('fuelTotalMoney').innerText = (formatNumberDots(totalMoney) || '0') + ' đ';
 
-    // Tính hiệu suất km/L giữa các lần đổ đầy bình
     let totalKmTracked = 0, totalLitersTracked = 0, totalCostTracked = 0;
     const enriched = logs.map((item, idx) => {
       let kmPerLiter = null, tripKm = 0;
@@ -1408,6 +1827,9 @@
   }
 
   render();
+  if (appData.googleWebhookUrl && appData.autoCloudBackup) {
+    pullBackupFromCloud(true);
+  }
 </script>
 </body>
 </html>
