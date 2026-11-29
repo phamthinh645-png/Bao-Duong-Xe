@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Sổ Bảo Dưỡng & Chi Phí Xe 4.0</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --text: #0f172a;
+      --muted: #64748b;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --track: #0284c7;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 85px; }
+    
+    .storage-warn {
+      display: none; background: #fef3c7; color: #92400e; font-size: 12px;
+      padding: 8px 12px; text-align: center; border-bottom: 1px solid #fcd34d;
+    }
+
+    header {
+      background: #0f172a; color: #fff; padding: 14px 16px 0 16px; position: sticky; top: 0; z-index: 15;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+    }
+    .vehicle-bar { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; }
+    .vehicle-select {
+      flex: 1; background: #1e293b; color: #fff; border: 1px solid #334155;
+      border-radius: 10px; padding: 9px 10px; font-size: 14px; font-weight: 700; outline: none; min-width: 0;
+    }
+    .icon-btn {
+      background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 10px;
+      padding: 9px 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .icon-btn.add-v { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .odo-panel { background: rgba(255,255,255,0.08); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+    .odo-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .odo-display { flex: 1; }
+    .odo-label { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+    .odo-value { font-size: 21px; font-weight: 800; color: #fff; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+    .odo-badge {
+      font-size: 11px; font-weight: 600; background: rgba(37, 99, 235, 0.35); color: #93c5fd;
+      padding: 2px 7px; border-radius: 6px;
+    }
+    .daily-info {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1);
+      font-size: 12px; color: #cbd5e1;
+    }
+    .btn-sync {
+      background: #2563eb; color: #fff; border: none; border-radius: 8px;
+      padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+
+    /* Main Tabs */
+    .main-tabs { display: flex; gap: 4px; }
+    .main-tab {
+      flex: 1; background: transparent; border: none; color: #94a3b8; padding: 10px 8px;
+      font-size: 13.5px; font-weight: 700; cursor: pointer; border-bottom: 3px solid transparent;
+    }
+    .main-tab.active { color: #fff; border-bottom-color: #3b82f6; }
+
+    .container { padding: 12px; max-width: 620px; margin: 0 auto; }
+
+    /* Summary & Filters */
+    .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+    .badge-stat {
+      background: var(--card); padding: 10px 6px; border-radius: 10px; text-align: center;
+      border: 2px solid var(--border); font-size: 11.5px; color: var(--muted);
+      cursor: pointer; transition: all 0.15s ease; user-select: none;
+    }
+    .badge-stat:active { transform: scale(0.97); }
+    .badge-stat strong { display: block; font-size: 18px; margin-bottom: 2px; }
+    .badge-stat.active-danger { border-color: var(--danger); background: #fef2f2; color: #991b1b; font-weight: 700; }
+    .badge-stat.active-warn { border-color: var(--warn); background: #fffbeb; color: #92400e; font-weight: 700; }
+    .badge-stat.active-ok { border-color: var(--ok); background: #f0fdf4; color: #166534; font-weight: 700; }
+
+    .filter-bar {
+      display: none; justify-content: space-between; align-items: center;
+      background: #e2e8f0; padding: 6px 12px; border-radius: 8px; margin-bottom: 8px;
+      font-size: 12px; color: #334155;
+    }
+    .filter-bar.visible { display: flex; }
+    .filter-clear {
+      background: #0f172a; color: #fff; border: none; border-radius: 6px;
+      padding: 4px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Cost Banner with Year Selector */
+    .cost-banner {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 12px; margin-bottom: 8px; display: flex; justify-content: space-between;
+      align-items: center; font-size: 12.5px; color: #334155; gap: 8px;
+    }
+    .cost-left { display: flex; align-items: center; gap: 6px; }
+    .year-select {
+      border: 1px solid #cbd5e1; border-radius: 6px; padding: 3px 6px;
+      font-size: 12px; font-weight: 700; background: #f8fafc; color: #0f172a;
+    }
+    .cost-banner strong { color: #0f172a; font-size: 14px; white-space: nowrap; }
+
+    /* Search Box */
+    .search-box { margin-bottom: 10px; position: relative; }
+    .search-input {
+      width: 100%; padding: 9px 12px 9px 34px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 13.5px; background: var(--card); outline: none;
+    }
+    .search-icon {
+      position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+      font-size: 14px; color: var(--muted); pointer-events: none;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 10px;
+      border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      border-left: 5px solid var(--ok);
+    }
+    .card.warn { border-left-color: var(--warn); }
+    .card.danger { border-left-color: var(--danger); background: #fef2f2; }
+    .card.no-cycle { border-left-color: var(--track); }
+
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { font-weight: 700; font-size: 15px; margin: 0 0 3px 0; }
+    .card-note { font-size: 12px; color: var(--muted); margin: 0 0 4px 0; }
+    .last-brand-tag {
+      display: inline-block; font-size: 11.5px; background: #f1f5f9; color: #334155;
+      padding: 2px 8px; border-radius: 6px; margin-top: 2px; font-weight: 500;
+    }
+    .status-pill {
+      font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 99px; white-space: nowrap; text-align: right;
+    }
+    .status-ok { background: #dcfce7; color: var(--ok); }
+    .status-warn { background: #fef3c7; color: var(--warn); }
+    .status-danger { background: #fee2e2; color: var(--danger); }
+    .status-track { background: #e0f2fe; color: var(--track); }
+
+    .forecast-box {
+      background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px;
+      padding: 6px 10px; font-size: 12px; color: #334155; margin: 8px 0;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .card.danger .forecast-box { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+    .card.warn .forecast-box { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+    .btn-cal {
+      background: #fff; border: 1px solid #cbd5e1; color: #0f172a; border-radius: 6px;
+      padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+
+    .progress-bg { background: #e2e8f0; height: 7px; border-radius: 99px; overflow: hidden; margin: 8px 0; }
+    .progress-fill { height: 100%; background: var(--ok); transition: width 0.3s; }
+    .card.warn .progress-fill { background: var(--warn); }
+    .card.danger .progress-fill { background: var(--danger); }
+
+    .meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin: 8px 0 10px 0; flex-wrap: wrap; gap: 4px; }
+    .actions { display: flex; gap: 6px; }
+    .btn {
+      flex: 1; padding: 8px 6px; border-radius: 8px; border: 1px solid var(--border);
+      background: #f8fafc; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--text);
+      white-space: nowrap;
+    }
+    .btn-reset { background: var(--primary); color: #fff; border-color: var(--primary); flex: 1.3; }
+    .btn-hist { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .btn-del { flex: 0 0 auto; color: var(--danger); padding: 8px 10px; }
+
+    /* Fuel Tab Styles */
+    .fuel-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .fuel-stat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 6px; text-align: center;
+    }
+    .fuel-stat-card span { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .fuel-stat-card strong { font-size: 15px; color: #0f172a; }
+    .fuel-card {
+      background: var(--card); border: 1px solid var(--border); border-left: 4px solid #0284c7;
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+    }
+    .fuel-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .fuel-eff {
+      background: #e0f2fe; color: #0369a1; font-weight: 800; font-size: 13px;
+      padding: 3px 9px; border-radius: 99px;
+    }
+    .fuel-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* History Modal */
+    .hist-summary {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; font-size: 13px;
+    }
+    .hist-list { display: flex; flex-direction: column; gap: 10px; max-height: 55vh; overflow-y: auto; }
+    .hist-item {
+      border: 1px solid var(--border); border-left: 4px solid var(--primary);
+      border-radius: 10px; padding: 10px 12px; background: #fff;
+    }
+    .hist-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .hist-brand { font-weight: 700; font-size: 14px; color: #0f172a; }
+    .hist-price { font-weight: 700; font-size: 13.5px; color: #16a34a; }
+    .hist-sub { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+    .hist-note { font-size: 12px; color: #475569; margin-top: 5px; background: #f8fafc; padding: 4px 8px; border-radius: 6px; }
+    .hist-actions { display: flex; gap: 14px; margin-top: 8px; }
+    .hist-edit {
+      background: none; border: none; color: var(--primary);
+      font-size: 12px; font-weight: 600; padding: 0; cursor: pointer; text-decoration: underline;
+    }
+    .hist-del {
+      background: none; border: none; color: var(--danger);
+      font-size: 12px; padding: 0; cursor: pointer; text-decoration: underline;
+    }
+
+    .fab {
+      position: fixed; bottom: 20px; right: 20px; background: var(--primary); color: #fff;
+      border: none; border-radius: 99px; padding: 14px 20px; font-size: 14px; font-weight: 700;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45); cursor: pointer; z-index: 10;
+    }
+
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 30;
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal.active { display: flex; }
+    .modal-content {
+      background: #fff; width: 100%; max-width: 440px; border-radius: 16px; padding: 18px;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-content h2 { margin: 0 0 14px 0; font-size: 17px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px;
+    }
+    .form-hint { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .price-input { font-weight: 700; color: #16a34a; letter-spacing: 0.3px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 16px; }
+  </style>
+</head>
+<body>
+
+<div id="storageWarn" class="storage-warn">
+  ⚠️ Trình xem file hiện tại đang khóa lưu tự động. Hãy mở bằng trình duyệt Chrome hoặc đóng gói APK để lưu dữ liệu vĩnh viễn.
+</div>
+
+<header>
+  <div class="vehicle-bar">
+    <select id="vehicleSelect" class="vehicle-select" onchange="switchVehicle()"></select>
+    <button class="icon-btn" onclick="openVehicleModal(true)">⚙️ Xe</button>
+    <button class="icon-btn" onclick="openBackupModal()">💾</button>
+    <button class="icon-btn add-v" onclick="openVehicleModal(false)">+ Xe</button>
+  </div>
+
+  <div class="odo-panel">
+    <div class="odo-row">
+      <div class="odo-display">
+        <div class="odo-label">ODO ước tính hôm nay</div>
+        <div class="odo-value">
+          <span id="estimatedOdoDisplay">0</span> <span style="font-size:14px; font-weight:500;">km</span>
+          <span class="odo-badge" id="autoAddedBadge">+0 km tự động</span>
+        </div>
+      </div>
+      <button class="btn-sync" onclick="openSyncOdoModal()">Cập nhật ODO</button>
+    </div>
+    <div class="daily-info">
+      <span>Mức chạy: <strong id="dailyKmDisplay" style="color:#fff;">0 km/ngày</strong></span>
+      <span id="baseOdoInfo">Mốc gốc: 0 km</span>
+    </div>
+  </div>
+
+  <div class="main-tabs">
+    <button class="main-tab active" id="tabParts" onclick="switchTab('parts')">🔧 Bảo dưỡng phụ tùng</button>
+    <button class="main-tab" id="tabFuel" onclick="switchTab('fuel')">⛽ Nhật ký đổ xăng</button>
+  </div>
+</header>
+
+<!-- TAB 1: BẢO DƯỠNG PHỤ TÙNG -->
+<div class="container" id="viewParts">
+  <div class="summary">
+    <div class="badge-stat" id="statDanger" onclick="toggleFilter('danger')">
+      <strong id="countDanger" style="color:var(--danger)">0</strong>Quá hạn
+    </div>
+    <div class="badge-stat" id="statWarn" onclick="toggleFilter('warn')">
+      <strong id="countWarn" style="color:var(--warn)">0</strong>Sắp đến hạn
+    </div>
+    <div class="badge-stat" id="statOk" onclick="toggleFilter('ok')">
+      <strong id="countOk" style="color:var(--ok)">0</strong>Ổn định
+    </div>
+  </div>
+
+  <div class="filter-bar" id="filterBar">
+    <span id="filterLabel">Đang lọc danh sách</span>
+    <button class="filter-clear" onclick="clearFilter()">Hiện tất cả</button>
+  </div>
+
+  <div class="cost-banner">
+    <div class="cost-left">
+      <span>💰 Chi phí:</span>
+      <select id="costYearSelect" class="year-select" onchange="render()"></select>
+    </div>
+    <strong id="totalVehicleCost">0 đ</strong>
+  </div>
+
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" class="search-input" placeholder="Tìm nhanh phụ tùng hoặc tên hãng..." oninput="render()" />
+  </div>
+
+  <div id="partsList"></div>
+</div>
+
+<!-- TAB 2: NHẬT KÝ ĐỔ XĂNG -->
+<div class="container" id="viewFuel" style="display:none;">
+  <div class="fuel-stats">
+    <div class="fuel-stat-card">
+      <span>Tiêu hao TB</span>
+      <strong id="fuelAvgKmL" style="color:#0284c7;">-- km/L</strong>
+    </div>
+    <div class="fuel-stat-card">
+      <span>Chi phí xăng/km</span>
+      <strong id="fuelCostPerKm">-- đ/km</strong>
+    </div>
+    <div class="fuel-stat-card">
+      <span>Tổng tiền xăng</span>
+      <strong id="fuelTotalMoney" style="color:#16a34a;">0 đ</strong>
+    </div>
+  </div>
+  <div id="fuelList"></div>
+</div>
+
+<button class="fab" id="mainFab" onclick="handleFabClick()">+ Thêm phụ tùng</button>
+
+<!-- Modal Ghi Nhận / Chỉnh Sửa Lần Thay Phụ Tùng -->
+<div class="modal" id="replaceModal">
+  <div class="modal-content">
+    <h2 id="repModalTitle">Ghi nhận thay mới</h2>
+    <input type="hidden" id="repPartId" />
+    <input type="hidden" id="repHistId" />
+    <div class="form-group">
+      <label>Tên hãng / Loại phụ tùng đã thay</label>
+      <input type="text" id="repBrand" placeholder="VD: Motul 300V, Dunlop TT902, DID 428HD..." />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Giá tiền (VNĐ)</label>
+        <input type="text" id="repPrice" class="price-input" inputmode="numeric" placeholder="VD: 1.820.000" oninput="formatPriceInput(this)" />
+      </div>
+      <div class="form-group">
+        <label>Ngày thay</label>
+        <input type="date" id="repDate" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Số ODO lúc thay (km)</label>
+      <input type="number" id="repOdo" inputmode="numeric" />
+    </div>
+    <div class="form-group">
+      <label>Ghi chú thêm (Tiệm sửa, bảo hành...)</label>
+      <input type="text" id="repNote" placeholder="VD: Thay tại Shop2banh, bao công lắp" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModals()">Hủy</button>
+      <button class="btn btn-reset" onclick="confirmReplacePart()">Lưu vào lịch sử</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Xem Lịch Sử Từng Món -->
+<div class="modal" id="historyModal">
+  <div class="modal-content">
+    <h2 id="histModalTitle">Lịch sử thay thế</h2>
+    <div class="hist-summary">
+      <span>Số lần thay: <strong id="histCount">0</strong></span>
+      <span>Tổng tiền: <strong id="histTotalCost" style="color:var(--ok);">0 đ</strong></span>
+    </div>
+    <div class="hist-list" id="histListContainer"></div>
+    <div class="modal-actions">
+      <button class="btn btn-reset" onclick="closeModals()">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Thêm / Sửa Thông Tin Phụ Tùng -->
+<div class="modal" id="partModal">
+  <div class="modal-content">
+    <h2 id="pModalTitle">Thêm phụ tùng mới</h2>
+    <input type="hidden" id="pEditId" />
+    <div class="form-group">
+      <label>Tên phụ tùng</label>
+      <input type="text" id="pName" placeholder="VD: Nước làm mát, Vỏ xe, Bình ắc quy..." />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>ODO thay gần nhất (km)</label>
+        <input type="number" id="pLastOdo" inputmode="numeric" />
+      </div>
+      <div class="form-group">
+        <label>Ngày thay gần nhất</label>
+        <input type="date" id="pLastDate" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Chu kỳ km (Tùy chọn)</label>
+        <input type="number" id="pInterval" inputmode="numeric" placeholder="VD: 15000" />
+      </div>
+      <div class="form-group">
+        <label>Chu kỳ tháng (Tùy chọn)</label>
+        <input type="number" id="pIntervalMonths" inputmode="numeric" placeholder="VD: 12" />
+      </div>
+    </div>
+    <div class="form-hint" style="margin-top:-6px; margin-bottom:12px;">Có thể nhập 1 trong 2 hoặc cả 2 điều kiện (km / tháng) — mốc nào tới trước app sẽ báo trước.</div>
+    <div class="form-group">
+      <label>Ghi chú tiêu chuẩn</label>
+      <input type="text" id="pNote" placeholder="VD: 1.1L - Kiểm tra bình phụ" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModals()">Hủy</button>
+      <button class="btn btn-reset" onclick="savePart()">Lưu thông tin</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Ghi Nhận Đổ Xăng -->
+<div class="modal" id="fuelModal">
+  <div class="modal-content">
+    <h2>⛽ Ghi nhận đổ xăng</h2>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Số ODO hiện tại (km)</label>
+        <input type="number" id="fOdo" inputmode="numeric" />
+      </div>
+      <div class="form-group">
+        <label>Ngày đổ</label>
+        <input type="date" id="fDate" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Số tiền đổ (VNĐ)</label>
+        <input type="text" id="fPrice" class="price-input" inputmode="numeric" placeholder="VD: 85.000" oninput="formatPriceInput(this)" />
+      </div>
+      <div class="form-group">
+        <label>Số lít xăng (Lít)</label>
+        <input type="number" step="0.01" id="fLiters" inputmode="decimal" placeholder="VD: 3.85" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:500;">
+        <input type="checkbox" id="fFullTank" checked style="width:auto;" />
+        Đổ đầy bình (để tính chính xác km/lít)
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModals()">Hủy</button>
+      <button class="btn btn-reset" onclick="saveFuelLog()">Lưu lượt đổ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Thêm / Sửa Xe -->
+<div class="modal" id="vehicleModal">
+  <div class="modal-content">
+    <h2 id="vModalTitle">Thêm xe mới</h2>
+    <input type="hidden" id="vEditMode" />
+    <div class="form-group">
+      <label>Tên xe / Biển số</label>
+      <input type="text" id="vName" placeholder="VD: Honda Winner X V3" />
+    </div>
+    <div class="form-group">
+      <label>Số ODO thực tế hiện tại (km)</label>
+      <input type="number" id="vOdo" inputmode="numeric" placeholder="VD: 25000" />
+    </div>
+    <div class="form-group">
+      <label>Trung bình mỗi ngày chạy bao nhiêu km?</label>
+      <input type="number" id="vDailyKm" inputmode="numeric" placeholder="VD: 25" />
+    </div>
+    <div class="form-group" id="vTemplateGroup">
+      <label>Danh mục phụ tùng mẫu</label>
+      <select id="vTemplate">
+        <option value="sport">Xe côn tay (Winner X, Exciter...)</option>
+        <option value="scooter">Xe tay ga (Air Blade, SH, Vision...)</option>
+        <option value="empty">Danh sách trống (Tự nhập tay)</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-del" id="btnDeleteVehicle" onclick="deleteCurrentVehicle()" style="display:none;">Xóa xe</button>
+      <button class="btn" onclick="closeModals()">Hủy</button>
+      <button class="btn btn-reset" onclick="saveVehicle()">Lưu xe</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Đồng Bộ ODO Thực Tế -->
+<div class="modal" id="syncOdoModal">
+  <div class="modal-content">
+    <h2>Đồng bộ ODO thực tế trên đồng hồ xe</h2>
+    <div class="form-group">
+      <label>Số ODO hiện tại (km)</label>
+      <input type="number" id="syncOdoInput" inputmode="numeric" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModals()">Hủy</button>
+      <button class="btn btn-reset" onclick="confirmSyncOdo()">Xác nhận</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Sao Lưu / Khôi Phục -->
+<div class="modal" id="backupModal">
+  <div class="modal-content">
+    <h2>Sao lưu & Chia sẻ dữ liệu</h2>
+    <p style="font-size:13px; color:#475569; margin-top:0;">Xuất dữ liệu ra file JSON để sao lưu hoặc gửi cho người thân nhập vào máy của họ.</p>
+    <div class="form-group">
+      <button class="btn btn-reset" style="width:100%; padding:11px;" onclick="exportData()">⬇️ Tải xuống file dữ liệu (.json)</button>
+    </div>
+    <div class="form-group" style="margin-top:14px; border-top:1px solid var(--border); padding-top:12px;">
+      <label>Khôi phục / Nhập từ file (.json)</label>
+      <input type="file" id="importFile" accept=".json" onchange="importData(event)" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModals()">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SafeStorage = {
+    mem: {},
+    supported: true,
+    init() {
+      try {
+        const testKey = '__test_ls__';
+        window.localStorage.setItem(testKey, '1');
+        window.localStorage.removeItem(testKey);
+      } catch (e) {
+        this.supported = false;
+        const warnEl = document.getElementById('storageWarn');
+        if (warnEl) warnEl.style.display = 'block';
+      }
+    },
+    getItem(k) {
+      if (this.supported) {
+        try { return window.localStorage.getItem(k); } catch (e) {}
+      }
+      return this.mem[k] || null;
+    },
+    setItem(k, v) {
+      this.mem[k] = v;
+      if (this.supported) {
+        try { window.localStorage.setItem(k, v); } catch (e) {}
+      }
+    }
+  };
+  SafeStorage.init();
+
+  function formatNumberDots(val) {
+    const digits = String(val || '').replace(/\D/g, '');
+    if (!digits) return '';
+    return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  function parseNumberDots(formattedStr) {
+    const digits = String(formattedStr || '').replace(/\D/g, '');
+    return parseInt(digits, 10) || 0;
+  }
+
+  function formatPriceInput(inputEl) {
+    inputEl.value = formatNumberDots(inputEl.value.replace(/\D/g, ''));
+  }
+
+  function getTodayMidnight() {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d.getTime();
+  }
+
+  function getTodayInputDate() {
+    const d = new Date();
+    const offset = d.getTimezoneOffset();
+    const local = new Date(d.getTime() - offset * 60 * 1000);
+    return local.toISOString().split('T')[0];
+  }
+
+  function formatDateVN(isoDateStr) {
+    if (!isoDateStr) return '';
+    const [y, m, d] = isoDateStr.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  function addMonthsToDateStr(isoDateStr, months) {
+    const base = isoDateStr ? new Date(isoDateStr + 'T00:00:00') : new Date(getTodayMidnight());
+    base.setMonth(base.getMonth() + months);
+    return base;
+  }
+
+  const TEMPLATES = {
+    sport: (odo) => {
+      const today = getTodayInputDate();
+      return [
+        { id: '1', name: 'Nhớt máy (Full Synthetic)', lastOdo: odo, lastDate: today, interval: 2500, intervalMonths: 5, note: '1.1L - Thay theo km hoặc mỗi 5 tháng', history: [] },
+        { id: '2', name: 'Lọc nhớt', lastOdo: odo, lastDate: today, interval: 5000, intervalMonths: 0, note: 'Thay sau mỗi 2 lần thay nhớt', history: [] },
+        { id: '3', name: 'Vệ sinh & dưỡng sên (xích)', lastOdo: odo, lastDate: today, interval: 500, intervalMonths: 0, note: 'Xịt dưỡng sau khi đi mưa hoặc rửa xe', history: [] },
+        { id: '4', name: 'Nhông sên dĩa (NSD)', lastOdo: odo, lastDate: today, interval: 15000, intervalMonths: 0, note: 'Kiểm tra độ chùng và độ nhọn răng dĩa', history: [] },
+        { id: '5', name: 'Lọc gió động cơ', lastOdo: odo, lastDate: today, interval: 10000, intervalMonths: 12, note: 'Không xịt hơi lọc gió tẩm dầu', history: [] },
+        { id: '6', name: 'Bugi (Iridium)', lastOdo: odo, lastDate: today, interval: 15000, intervalMonths: 0, note: 'Kiểm tra đánh lửa nếu khó đề', history: [] },
+        { id: '7', name: 'Nước làm mát', lastOdo: odo, lastDate: today, interval: 15000, intervalMonths: 12, note: 'Thay định kỳ mỗi 1 năm hoặc 15.000 km', history: [] },
+        { id: '8', name: 'Dầu thắng trước & sau', lastOdo: odo, lastDate: today, interval: 20000, intervalMonths: 18, note: 'DOT 4 - Thay sau mỗi 1.5 năm tránh ngậm nước', history: [] },
+        { id: '9', name: 'Bố thắng trước & sau', lastOdo: odo, lastDate: today, interval: 12000, intervalMonths: 0, note: 'Kiểm tra độ dày phíp bố', history: [] },
+        { id: '10', name: 'Vỏ xe (90/80-17 & 120/70-17)', lastOdo: odo, lastDate: today, interval: 20000, intervalMonths: 36, note: 'Kiểm tra gai vỏ và áp suất lốp', history: [] },
+        { id: '11', name: 'Chén cổ & Bố nồi', lastOdo: odo, lastDate: today, interval: 25000, intervalMonths: 0, note: 'Kiểm tra độ rơ cổ lái, độ bắt côn', history: [] }
+      ];
+    },
+    scooter: (odo) => {
+      const today = getTodayInputDate();
+      return [
+        { id: '1', name: 'Nhớt máy xe tay ga', lastOdo: odo, lastDate: today, interval: 2000, intervalMonths: 4, note: '0.8L - JASO MB', history: [] },
+        { id: '2', name: 'Nhớt hộp số (Nhớt láp)', lastOdo: odo, lastDate: today, interval: 6000, intervalMonths: 12, note: 'Thay sau mỗi 3 lần thay nhớt máy', history: [] },
+        { id: '3', name: 'Lọc gió động cơ', lastOdo: odo, lastDate: today, interval: 8000, intervalMonths: 12, note: 'Thay mới khi bám bụi đen', history: [] },
+        { id: '4', name: 'Vệ sinh nồi & kiểm tra dây curoa', lastOdo: odo, lastDate: today, interval: 8000, intervalMonths: 0, note: 'Vệ sinh bố ba càng, bi nồi', history: [] },
+        { id: '5', name: 'Dây curoa truyền động', lastOdo: odo, lastDate: today, interval: 20000, intervalMonths: 24, note: 'Kiểm tra vết nứt mặt trong dây', history: [] },
+        { id: '6', name: 'Nước làm mát', lastOdo: odo, lastDate: today, interval: 15000, intervalMonths: 12, note: 'Thay định kỳ mỗi năm', history: [] },
+        { id: '7', name: 'Bố thắng trước & sau', lastOdo: odo, lastDate: today, interval: 12000, intervalMonths: 0, note: 'Kiểm tra độ mòn má phanh', history: [] },
+        { id: '8', name: 'Vỏ xe không ruột trước & sau', lastOdo: odo, lastDate: today, interval: 18000, intervalMonths: 36, note: 'Bơm đúng áp suất tiêu chuẩn', history: [] }
+      ];
+    },
+    empty: () => []
+  };
+
+  let activeTab = 'parts';
+  let activeFilter = 'all';
+
+  let savedData = null;
+  try {
+    savedData = JSON.parse(SafeStorage.getItem('moto_multi_v4')) || JSON.parse(SafeStorage.getItem('moto_multi_v3'));
+  } catch (e) { savedData = null; }
+
+  let appData = savedData || {
+    activeVehicleId: 'v1',
+    vehicles: [
+      {
+        id: 'v1',
+        name: 'Honda Winner X V3',
+        baseOdo: 25000,
+        baseDate: getTodayMidnight(),
+        dailyKm: 25,
+        parts: TEMPLATES.sport(25000),
+        fuelLogs: []
+      }
+    ]
+  };
+
+  appData.vehicles.forEach(v => {
+    if (!v.fuelLogs) v.fuelLogs = [];
+    v.parts.forEach(p => {
+      if (!p.history) p.history = [];
+      if (!p.lastDate) {
+        p.lastDate = p.history.length > 0 ? p.history[0].date : getTodayInputDate();
+      }
+      if (typeof p.intervalMonths === 'undefined') p.intervalMonths = 0;
+    });
+  });
+
+  function saveAppData() {
+    SafeStorage.setItem('moto_multi_v4', JSON.stringify(appData));
+    render();
+  }
+
+  function getActiveVehicle() {
+    return appData.vehicles.find(v => v.id === appData.activeVehicleId) || appData.vehicles[0];
+  }
+
+  function getCurrentEstimatedOdo(vehicle) {
+    const msPerDay = 24 * 60 * 60 * 1000;
+    const daysElapsed = Math.max(0, Math.floor((getTodayMidnight() - vehicle.baseDate) / msPerDay));
+    const addedKm = daysElapsed * (vehicle.dailyKm || 0);
+    return { currentOdo: vehicle.baseOdo + addedKm, addedKm, daysElapsed };
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.getElementById('tabParts').className = 'main-tab' + (tab === 'parts' ? ' active' : '');
+    document.getElementById('tabFuel').className = 'main-tab' + (tab === 'fuel' ? ' active' : '');
+    document.getElementById('viewParts').style.display = tab === 'parts' ? 'block' : 'none';
+    document.getElementById('viewFuel').style.display = tab === 'fuel' ? 'block' : 'none';
+    document.getElementById('mainFab').innerText = tab === 'parts' ? '+ Thêm phụ tùng' : '+ Đổ xăng';
+    render();
+  }
+
+  function handleFabClick() {
+    if (activeTab === 'parts') openPartModal();
+    else openFuelModal();
+  }
+
+  function toggleFilter(status) {
+    activeFilter = (activeFilter === status) ? 'all' : status;
+    render();
+    document.getElementById('partsList').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function clearFilter() {
+    activeFilter = 'all';
+    render();
+  }
+
+  function switchVehicle() {
+    appData.activeVehicleId = document.getElementById('vehicleSelect').value;
+    activeFilter = 'all';
+    saveAppData();
+  }
+
+  // --- Xuất file .ics thêm vào Lịch điện thoại ---
+  function downloadCalendarReminder(partName, targetDateObj, targetOdo) {
+    const v = getActiveVehicle();
+    const yyyy = targetDateObj.getFullYear();
+    const mm = String(targetDateObj.getMonth() + 1).padStart(2, '0');
+    const dd = String(targetDateObj.getDate()).padStart(2, '0');
+    const dateStr = `${yyyy}${mm}${dd}`;
+
+    const nextDay = new Date(targetDateObj.getTime() + 86400000);
+    const nY = nextDay.getFullYear();
+    const nM = String(nextDay.getMonth() + 1).padStart(2, '0');
+    const nD = String(nextDay.getDate()).padStart(2, '0');
+    const nextDateStr = `${nY}${nM}${nD}`;
+
+    const icsContent = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//SoBaoDuongXe//VN',
+      'BEGIN:VEVENT',
+      `DTSTART;VALUE=DATE:${dateStr}`,
+      `DTEND;VALUE=DATE:${nextDateStr}`,
+      `SUMMARY:Bảo dưỡng ${v.name}: ${partName}`,
+      `DESCRIPTION:Dự kiến đến hạn thay ${partName}${targetOdo ? ` quanh mốc ${targetOdo.toLocaleString()} km` : ''}.`,
+      'BEGIN:VALARM',
+      'TRIGGER:-P1D',
+      'ACTION:DISPLAY',
+      `DESCRIPTION:Ngày mai đến hạn bảo dưỡng ${partName}`,
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n');
+
+    const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `nhac_bao_duong_${partName.replace(/\s+/g, '_')}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  // --- Replace & History ---
+  function openReplaceModal(partId, histId = null) {
+    const v = getActiveVehicle();
+    const est = getCurrentEstimatedOdo(v);
+    const p = v.parts.find(x => x.id === partId);
+    if (!p) return;
+
+    document.getElementById('repPartId').value = p.id;
+    document.getElementById('repHistId').value = histId || '';
+
+    if (histId && p.history) {
+      const h = p.history.find(item => item.id === histId);
+      if (h) {
+        document.getElementById('repModalTitle').innerText = `Sửa lịch sử: ${p.name}`;
+        document.getElementById('repBrand').value = h.brand || '';
+        document.getElementById('repPrice').value = formatNumberDots(h.price);
+        document.getElementById('repDate').value = h.date || getTodayInputDate();
+        document.getElementById('repOdo').value = h.odo;
+        document.getElementById('repNote').value = h.note || '';
+      }
+    } else {
+      document.getElementById('repModalTitle').innerText = `Thay mới: ${p.name}`;
+      const lastHist = (p.history && p.history.length > 0) ? p.history[0] : null;
+      document.getElementById('repBrand').value = lastHist ? lastHist.brand : '';
+      document.getElementById('repPrice').value = lastHist ? formatNumberDots(lastHist.price) : '';
+      document.getElementById('repDate').value = getTodayInputDate();
+      document.getElementById('repOdo').value = est.currentOdo;
+      document.getElementById('repNote').value = '';
+    }
+    document.getElementById('replaceModal').classList.add('active');
+  }
+
+  function confirmReplacePart() {
+    const v = getActiveVehicle();
+    const partId = document.getElementById('repPartId').value;
+    const histId = document.getElementById('repHistId').value;
+    const p = v.parts.find(x => x.id === partId);
+    if (!p) return;
+
+    const brand = document.getElementById('repBrand').value.trim() || 'Không ghi rõ hãng';
+    const price = parseNumberDots(document.getElementById('repPrice').value);
+    const date = document.getElementById('repDate').value || getTodayInputDate();
+    const odo = Math.max(0, parseInt(document.getElementById('repOdo').value, 10) || 0);
+    const note = document.getElementById('repNote').value.trim();
+
+    if (!p.history) p.history = [];
+
+    if (histId) {
+      const idx = p.history.findIndex(item => item.id === histId);
+      if (idx > -1) p.history[idx] = { id: histId, brand, price, date, odo, note };
+    } else {
+      p.history.unshift({ id: 'h_' + Date.now(), brand, price, date, odo, note });
+    }
+
+    const latestByOdo = [...p.history].sort((a, b) => b.odo - a.odo)[0];
+    if (latestByOdo) {
+      p.lastOdo = latestByOdo.odo;
+      p.lastDate = latestByOdo.date;
+    }
+
+    closeModals();
+    saveAppData();
+    if (histId) openHistoryModal(partId);
+  }
+
+  function openHistoryModal(partId) {
+    const v = getActiveVehicle();
+    const p = v.parts.find(x => x.id === partId);
+    if (!p) return;
+    if (!p.history) p.history = [];
+
+    document.getElementById('histModalTitle').innerText = `Lịch sử: ${p.name}`;
+    document.getElementById('histCount').innerText = `${p.history.length} lần`;
+    const totalCost = p.history.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+    document.getElementById('histTotalCost').innerText = (formatNumberDots(totalCost) || '0') + ' đ';
+
+    const container = document.getElementById('histListContainer');
+    if (p.history.length === 0) {
+      container.innerHTML = `<div style="text-align:center; color:#64748b; padding:24px 8px; font-size:13px;">Chưa có lịch sử thay thế nào được ghi nhận cho món này.</div>`;
+    } else {
+      const sortedHist = [...p.history].sort((a, b) => b.odo - a.odo);
+      container.innerHTML = sortedHist.map((h, idx) => {
+        let lifespanHtml = '';
+        if (idx < sortedHist.length - 1) {
+          const diff = h.odo - sortedHist[idx + 1].odo;
+          if (diff > 0) lifespanHtml = ` • Đã chạy ${diff.toLocaleString()} km`;
+        }
+        const priceText = (formatNumberDots(h.price) || '0') + ' đ';
+        return `
+          <div class="hist-item">
+            <div class="hist-top">
+              <span class="hist-brand">🔧 ${h.brand}</span>
+              <span class="hist-price">${priceText}</span>
+            </div>
+            <div class="hist-sub">
+              <span>📅 ${formatDateVN(h.date)}</span>
+              <span>ODO: <strong>${h.odo.toLocaleString()} km</strong>${lifespanHtml}</span>
+            </div>
+            ${h.note ? `<div class="hist-note">📝 ${h.note}</div>` : ''}
+            <div class="hist-actions">
+              <button class="hist-edit" onclick="closeModals(); openReplaceModal('${p.id}', '${h.id}')">Sửa bản ghi</button>
+              <button class="hist-del" onclick="deleteHistoryItem('${p.id}', '${h.id}')">Xóa</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    document.getElementById('historyModal').classList.add('active');
+  }
+
+  function deleteHistoryItem(partId, histId) {
+    if (!confirm('Xóa dòng lịch sử này?')) return;
+    const v = getActiveVehicle();
+    const p = v.parts.find(x => x.id === partId);
+    if (!p) return;
+    p.history = p.history.filter(h => h.id !== histId);
+    if (p.history.length > 0) {
+      const latest = [...p.history].sort((a, b) => b.odo - a.odo)[0];
+      p.lastOdo = latest.odo;
+      p.lastDate = latest.date;
+    }
+    saveAppData();
+    openHistoryModal(partId);
+  }
+
+  // --- Fuel Logs Logic ---
+  function openFuelModal() {
+    const v = getActiveVehicle();
+    const est = getCurrentEstimatedOdo(v);
+    document.getElementById('fOdo').value = est.currentOdo;
+    document.getElementById('fDate').value = getTodayInputDate();
+    document.getElementById('fPrice').value = '';
+    document.getElementById('fLiters').value = '';
+    document.getElementById('fFullTank').checked = true;
+    document.getElementById('fuelModal').classList.add('active');
+  }
+
+  function saveFuelLog() {
+    const v = getActiveVehicle();
+    const odo = Math.max(0, parseInt(document.getElementById('fOdo').value, 10) || 0);
+    const date = document.getElementById('fDate').value || getTodayInputDate();
+    const price = parseNumberDots(document.getElementById('fPrice').value);
+    const liters = parseFloat(document.getElementById('fLiters').value) || 0;
+    const fullTank = document.getElementById('fFullTank').checked;
+
+    if (price <= 0 && liters <= 0) return alert('Vui lòng nhập số tiền hoặc số lít xăng!');
+
+    v.fuelLogs.push({ id: 'f_' + Date.now(), odo, date, price, liters, fullTank });
+    // Tự động đồng bộ ODO xe nếu ODO đổ xăng lớn hơn ODO hiện tại
+    const est = getCurrentEstimatedOdo(v);
+    if (odo > est.currentOdo) {
+      v.baseOdo = odo;
+      v.baseDate = getTodayMidnight();
+    }
+    closeModals();
+    saveAppData();
+  }
+
+  function deleteFuelLog(id) {
+    if (!confirm('Xóa lượt đổ xăng này?')) return;
+    const v = getActiveVehicle();
+    v.fuelLogs = v.fuelLogs.filter(f => f.id !== id);
+    saveAppData();
+  }
+
+  // --- Part Modal ---
+  function openPartModal(id = null) {
+    const v = getActiveVehicle();
+    const est = getCurrentEstimatedOdo(v);
+    const modal = document.getElementById('partModal');
+
+    if (id) {
+      const p = v.parts.find(x => x.id === id);
+      document.getElementById('pModalTitle').innerText = 'Chỉnh sửa thông tin phụ tùng';
+      document.getElementById('pEditId').value = p.id;
+      document.getElementById('pName').value = p.name;
+      document.getElementById('pLastOdo').value = p.lastOdo;
+      document.getElementById('pLastDate').value = p.lastDate || getTodayInputDate();
+      document.getElementById('pInterval').value = (p.interval && p.interval > 0) ? p.interval : '';
+      document.getElementById('pIntervalMonths').value = (p.intervalMonths && p.intervalMonths > 0) ? p.intervalMonths : '';
+      document.getElementById('pNote').value = p.note || '';
+    } else {
+      document.getElementById('pModalTitle').innerText = 'Thêm phụ tùng mới';
+      document.getElementById('pEditId').value = '';
+      document.getElementById('pName').value = '';
+      document.getElementById('pLastOdo').value = est.currentOdo;
+      document.getElementById('pLastDate').value = getTodayInputDate();
+      document.getElementById('pInterval').value = '';
+      document.getElementById('pIntervalMonths').value = '';
+      document.getElementById('pNote').value = '';
+    }
+    modal.classList.add('active');
+  }
+
+  function savePart() {
+    const v = getActiveVehicle();
+    const id = document.getElementById('pEditId').value;
+    const name = document.getElementById('pName').value.trim();
+    const lastOdo = parseInt(document.getElementById('pLastOdo').value, 10) || 0;
+    const lastDate = document.getElementById('pLastDate').value || getTodayInputDate();
+    const rawInterval = document.getElementById('pInterval').value.trim();
+    const interval = rawInterval === '' ? 0 : (Math.max(0, parseInt(rawInterval, 10) || 0));
+    const rawMonths = document.getElementById('pIntervalMonths').value.trim();
+    const intervalMonths = rawMonths === '' ? 0 : (Math.max(0, parseInt(rawMonths, 10) || 0));
+    const note = document.getElementById('pNote').value.trim();
+
+    if (!name) return alert('Vui lòng nhập tên phụ tùng!');
+
+    if (id) {
+      const idx = v.parts.findIndex(p => p.id === id);
+      if (idx > -1) v.parts[idx] = { ...v.parts[idx], name, lastOdo, lastDate, interval, intervalMonths, note };
+    } else {
+      v.parts.push({ id: 'p_' + Date.now(), name, lastOdo, lastDate, interval, intervalMonths, note, history: [] });
+    }
+    closeModals();
+    saveAppData();
+  }
+
+  function deletePart(id) {
+    const v = getActiveVehicle();
+    if (confirm('Xóa mục phụ tùng này và toàn bộ lịch sử của nó?')) {
+      v.parts = v.parts.filter(p => p.id !== id);
+      saveAppData();
+    }
+  }
+
+  // --- Vehicle & ODO Modals ---
+  function openVehicleModal(isEdit) {
+    const modal = document.getElementById('vehicleModal');
+    const v = getActiveVehicle();
+    document.getElementById('vEditMode').value = isEdit ? '1' : '0';
+
+    if (isEdit && v) {
+      const est = getCurrentEstimatedOdo(v);
+      document.getElementById('vModalTitle').innerText = 'Chỉnh sửa thông tin xe';
+      document.getElementById('vName').value = v.name;
+      document.getElementById('vOdo').value = est.currentOdo;
+      document.getElementById('vDailyKm').value = v.dailyKm;
+      document.getElementById('vTemplateGroup').style.display = 'none';
+      document.getElementById('btnDeleteVehicle').style.display = appData.vehicles.length > 1 ? 'inline-block' : 'none';
+    } else {
+      document.getElementById('vModalTitle').innerText = 'Thêm xe mới';
+      document.getElementById('vName').value = '';
+      document.getElementById('vOdo').value = '';
+      document.getElementById('vDailyKm').value = '20';
+      document.getElementById('vTemplateGroup').style.display = 'block';
+      document.getElementById('btnDeleteVehicle').style.display = 'none';
+    }
+    modal.classList.add('active');
+  }
+
+  function saveVehicle() {
+    const isEdit = document.getElementById('vEditMode').value === '1';
+    const name = document.getElementById('vName').value.trim();
+    const odo = parseInt(document.getElementById('vOdo').value, 10) || 0;
+    const dailyKm = Math.max(0, parseInt(document.getElementById('vDailyKm').value, 10) || 0);
+
+    if (!name) return alert('Vui lòng nhập tên xe!');
+
+    if (isEdit) {
+      const v = getActiveVehicle();
+      v.name = name;
+      v.baseOdo = odo;
+      v.baseDate = getTodayMidnight();
+      v.dailyKm = dailyKm;
+    } else {
+      const tpl = document.getElementById('vTemplate').value;
+      const newId = 'v_' + Date.now();
+      appData.vehicles.push({
+        id: newId, name, baseOdo: odo, baseDate: getTodayMidnight(), dailyKm, parts: TEMPLATES[tpl](odo), fuelLogs: []
+      });
+      appData.activeVehicleId = newId;
+    }
+    closeModals();
+    saveAppData();
+  }
+
+  function deleteCurrentVehicle() {
+    if (appData.vehicles.length <= 1) return alert('Cần giữ lại ít nhất 1 xe!');
+    const v = getActiveVehicle();
+    if (confirm(`Xóa toàn bộ dữ liệu của xe "${v.name}"?`)) {
+      appData.vehicles = appData.vehicles.filter(item => item.id !== v.id);
+      appData.activeVehicleId = appData.vehicles[0].id;
+      closeModals();
+      saveAppData();
+    }
+  }
+
+  function openSyncOdoModal() {
+    const v = getActiveVehicle();
+    const est = getCurrentEstimatedOdo(v);
+    document.getElementById('syncOdoInput').value = est.currentOdo;
+    document.getElementById('syncOdoModal').classList.add('active');
+  }
+
+  function confirmSyncOdo() {
+    const val = parseInt(document.getElementById('syncOdoInput').value, 10);
+    if (!isNaN(val) && val >= 0) {
+      const v = getActiveVehicle();
+      v.baseOdo = val;
+      v.baseDate = getTodayMidnight();
+      closeModals();
+      saveAppData();
+    }
+  }
+
+  function openBackupModal() {
+    document.getElementById('backupModal').classList.add('active');
+  }
+
+  function exportData() {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData, null, 2));
+    const a = document.createElement('a');
+    a.setAttribute("href", dataStr);
+    a.setAttribute("download", `so_bao_duong_xe_${getTodayInputDate()}.json`);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  function importData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (parsed && Array.isArray(parsed.vehicles)) {
+          appData = parsed;
+          closeModals();
+          saveAppData();
+          alert('Nhập dữ liệu thành công!');
+        } else {
+          alert('File không đúng định dạng dữ liệu!');
+        }
+      } catch (err) {
+        alert('Lỗi đọc file JSON!');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function closeModals() {
+    document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
+  }
+
+  // --- Render Main ---
+  function render() {
+    const selectEl = document.getElementById('vehicleSelect');
+    selectEl.innerHTML = appData.vehicles.map(v =>
+      `<option value="${v.id}" ${v.id === appData.activeVehicleId ? 'selected' : ''}>🏍️ ${v.name}</option>`
+    ).join('');
+
+    const v = getActiveVehicle();
+    const est = getCurrentEstimatedOdo(v);
+    const baseDateStr = new Date(v.baseDate).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+
+    document.getElementById('estimatedOdoDisplay').innerText = est.currentOdo.toLocaleString();
+    document.getElementById('autoAddedBadge').innerText = est.addedKm > 0
+      ? `+${est.addedKm.toLocaleString()} km (${est.daysElapsed} ngày)`
+      : 'Đã đồng bộ hôm nay';
+    document.getElementById('dailyKmDisplay').innerText = `${v.dailyKm} km/ngày`;
+    document.getElementById('baseOdoInfo').innerText = `Mốc gốc: ${v.baseOdo.toLocaleString()} km (${baseDateStr})`;
+
+    if (activeTab === 'parts') renderPartsView(v, est);
+    else renderFuelView(v);
+  }
+
+  function renderPartsView(v, est) {
+    // Tạo danh sách các năm có phát sinh chi phí
+    const yearsSet = new Set([new Date().getFullYear().toString()]);
+    v.parts.forEach(p => {
+      (p.history || []).forEach(h => {
+        if (h.date && h.date.length >= 4) yearsSet.add(h.date.slice(0, 4));
+      });
+    });
+    const yearSelect = document.getElementById('costYearSelect');
+    const currentYearVal = yearSelect.value || 'all';
+    const sortedYears = [...yearsSet].sort((a, b) => b.localeCompare(a));
+    yearSelect.innerHTML = `<option value="all">Tất cả các năm</option>` +
+      sortedYears.map(y => `<option value="${y}" ${y === currentYearVal ? 'selected' : ''}>Năm ${y}</option>`).join('');
+
+    const selectedYear = yearSelect.value || 'all';
+    const todayMs = getTodayMidnight();
+    const msPerDay = 24 * 60 * 60 * 1000;
+
+    let danger = 0, warn = 0, ok = 0, filteredCost = 0;
+
+    const processed = [...v.parts].map(p => {
+      if (!p.history) p.history = [];
+      p.history.forEach(h => {
+        if (selectedYear === 'all' || (h.date && h.date.startsWith(selectedYear))) {
+          filteredCost += (Number(h.price) || 0);
+        }
+      });
+
+      const usedKm = Math.max(0, est.currentOdo - p.lastOdo);
+      const hasKmCycle = p.interval && p.interval > 0;
+      const hasTimeCycle = p.intervalMonths && p.intervalMonths > 0;
+
+      if (!hasKmCycle && !hasTimeCycle) {
+        ok++;
+        return { ...p, usedKm, hasCycle: false, status: 'ok', urgencyDays: Infinity };
+      }
+
+      // Đánh giá theo Km
+      let kmStatus = 'ok', kmRemaining = Infinity, kmPct = 0, kmDaysLeft = Infinity, kmDueDate = null;
+      if (hasKmCycle) {
+        kmRemaining = p.interval - usedKm;
+        kmPct = Math.min(100, Math.max(0, (usedKm / p.interval) * 100));
+        if (kmRemaining <= 0) kmStatus = 'danger';
+        else if (kmPct >= 80 || kmRemaining <= 300) kmStatus = 'warn';
+
+        if (v.dailyKm > 0) {
+          kmDaysLeft = Math.ceil(kmRemaining / v.dailyKm);
+          kmDueDate = new Date(todayMs + kmDaysLeft * msPerDay);
+        }
+      }
+
+      // Đánh giá theo Thời gian (Tháng)
+      let timeStatus = 'ok', timeDaysLeft = Infinity, timePct = 0, timeDueDate = null;
+      if (hasTimeCycle) {
+        timeDueDate = addMonthsToDateStr(p.lastDate, p.intervalMonths);
+        const startMs = p.lastDate ? new Date(p.lastDate + 'T00:00:00').getTime() : todayMs;
+        const totalDuration = Math.max(msPerDay, timeDueDate.getTime() - startMs);
+        const elapsed = Math.max(0, todayMs - startMs);
+        timeDaysLeft = Math.ceil((timeDueDate.getTime() - todayMs) / msPerDay);
+        timePct = Math.min(100, Math.max(0, (elapsed / totalDuration) * 100));
+
+        if (timeDaysLeft <= 0) timeStatus = 'danger';
+        else if (timePct >= 85 || timeDaysLeft <= 15) timeStatus = 'warn';
+      }
+
+      // Gộp trạng thái (cái nào tới trước thì ưu tiên cảnh báo)
+      const rank = { danger: 3, warn: 2, ok: 1 };
+      const finalStatus = rank[timeStatus] > rank[kmStatus] ? timeStatus : kmStatus;
+      if (finalStatus === 'danger') danger++;
+      else if (finalStatus === 'warn') warn++;
+      else ok++;
+
+      const urgencyDays = Math.min(kmDaysLeft, timeDaysLeft);
+      const bestDueDate = (timeDueDate && (!kmDueDate || timeDueDate < kmDueDate)) ? timeDueDate : kmDueDate;
+      const pct = Math.max(kmPct, timePct);
+
+      return {
+        ...p, usedKm, hasCycle: true, hasKmCycle, hasTimeCycle,
+        kmRemaining, kmDaysLeft, timeDaysLeft, timeDueDate, bestDueDate,
+        pct, status: finalStatus, urgencyDays
+      };
+    }).sort((a, b) => {
+      if (a.hasCycle && !b.hasCycle) return -1;
+      if (!a.hasCycle && b.hasCycle) return 1;
+      if (!a.hasCycle && !b.hasCycle) return b.usedKm - a.usedKm;
+      if (a.urgencyDays !== b.urgencyDays) return a.urgencyDays - b.urgencyDays;
+      return a.kmRemaining - b.kmRemaining;
+    });
+
+    document.getElementById('countDanger').innerText = danger;
+    document.getElementById('countWarn').innerText = warn;
+    document.getElementById('countOk').innerText = ok;
+    document.getElementById('totalVehicleCost').innerText = (formatNumberDots(filteredCost) || '0') + ' đ';
+
+    document.getElementById('statDanger').className = 'badge-stat' + (activeFilter === 'danger' ? ' active-danger' : '');
+    document.getElementById('statWarn').className = 'badge-stat' + (activeFilter === 'warn' ? ' active-warn' : '');
+    document.getElementById('statOk').className = 'badge-stat' + (activeFilter === 'ok' ? ' active-ok' : '');
+
+    const filterBar = document.getElementById('filterBar');
+    if (activeFilter !== 'all') {
+      filterBar.classList.add('visible');
+      const labels = {
+        danger: `Đang lọc: 🔴 Quá hạn (${danger} món)`,
+        warn: `Đang lọc: 🟡 Sắp đến hạn (${warn} món)`,
+        ok: `Đang lọc: 🟢 Ổn định (${ok} món)`
+      };
+      document.getElementById('filterLabel').innerText = labels[activeFilter];
+    } else {
+      filterBar.classList.remove('visible');
+    }
+
+    const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+    const filteredList = processed.filter(p => {
+      if (activeFilter !== 'all' && p.status !== activeFilter) return false;
+      if (query) {
+        const inName = p.name.toLowerCase().includes(query);
+        const inNote = (p.note || '').toLowerCase().includes(query);
+        const inHist = (p.history || []).some(h => (h.brand || '').toLowerCase().includes(query));
+        return inName || inNote || inHist;
+      }
+      return true;
+    });
+
+    const listEl = document.getElementById('partsList');
+    if (filteredList.length === 0) {
+      listEl.innerHTML = `<div style="text-align:center; color:#64748b; padding:32px 16px;">Không tìm thấy phụ tùng phù hợp.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filteredList.map(p => {
+      let lastReplaceTag = '';
+      if (p.history.length > 0) {
+        const latest = [...p.history].sort((a, b) => b.odo - a.odo)[0];
+        const latestPrice = (formatNumberDots(latest.price) || '0') + ' đ';
+        lastReplaceTag = `<div class="last-brand-tag">🏷️ Đang dùng: <strong>${latest.brand}</strong> (${latestPrice} • ${formatDateVN(latest.date)})</div>`;
+      }
+
+      if (!p.hasCycle) {
+        return `
+          <div class="card no-cycle">
+            <div class="card-header">
+              <div>
+                <div class="card-title">${p.name}</div>
+                ${p.note ? `<div class="card-note">${p.note}</div>` : ''}
+                ${lastReplaceTag}
+              </div>
+              <span class="status-pill status-track">Đã chạy ${p.usedKm.toLocaleString()} km</span>
+            </div>
+            <div class="meta">
+              <span>Thay lúc: ${p.lastOdo.toLocaleString()} km (${formatDateVN(p.lastDate)})</span>
+              <span>Theo dõi tự do</span>
+            </div>
+            <div class="actions">
+              <button class="btn btn-reset" onclick="openReplaceModal('${p.id}')">✓ Đã thay mới</button>
+              <button class="btn btn-hist" onclick="openHistoryModal('${p.id}')">📜 Lịch sử (${p.history.length})</button>
+              <button class="btn" onclick="openPartModal('${p.id}')">Sửa</button>
+              <button class="btn btn-del" onclick="deletePart('${p.id}')">Xóa</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // Nhãn trạng thái góc phải
+      let pillText = '';
+      if (p.hasKmCycle && p.kmRemaining <= 0) {
+        pillText = `Quá hạn ${Math.abs(p.kmRemaining).toLocaleString()} km`;
+      } else if (p.hasTimeCycle && p.timeDaysLeft <= 0) {
+        pillText = `Quá hạn ${Math.abs(p.timeDaysLeft)} ngày`;
+      } else if (p.hasKmCycle && (!p.hasTimeCycle || p.kmDaysLeft <= p.timeDaysLeft)) {
+        pillText = `Còn ${p.kmRemaining.toLocaleString()} km`;
+      } else {
+        pillText = `Còn ${p.timeDaysLeft} ngày`;
+      }
+      const pillClass = p.status === 'danger' ? 'status-danger' : (p.status === 'warn' ? 'status-warn' : 'status-ok');
+
+      // Hộp dự báo ngày + nút Đặt lịch
+      let forecastText = '';
+      const calTargetDate = p.bestDueDate || new Date(todayMs);
+      const targetOdoForCal = p.hasKmCycle ? (p.lastOdo + p.interval) : 0;
+
+      if (p.status === 'danger') {
+        forecastText = `<span>⚠️ <strong>Đã đến hạn bảo dưỡng</strong></span>`;
+      } else if (p.bestDueDate) {
+        const dueStr = p.bestDueDate.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const daysLeft = Math.max(0, p.urgencyDays);
+        forecastText = `<span>📅 Dự kiến: <strong>${dueStr}</strong> (~${daysLeft} ngày)</span>`;
+      } else {
+        forecastText = `<span>📅 Nhập mức chạy/ngày để dự báo ngày</span>`;
+      }
+
+      const calBtnHtml = `<button class="btn-cal" onclick="downloadCalendarReminder('${p.name.replace(/'/g, "\\'")}', new Date(${calTargetDate.getTime()}), ${targetOdoForCal})">📅 Đặt lịch</button>`;
+
+      // Dòng thông tin mốc tiếp theo
+      let nextMilestoneParts = [];
+      if (p.hasKmCycle) nextMilestoneParts.push(`${(p.lastOdo + p.interval).toLocaleString()} km`);
+      if (p.hasTimeCycle && p.timeDueDate) {
+        nextMilestoneParts.push(p.timeDueDate.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }));
+      }
+
+      return `
+        <div class="card ${p.status}">
+          <div class="card-header">
+            <div>
+              <div class="card-title">${p.name}</div>
+              ${p.note ? `<div class="card-note">${p.note}</div>` : ''}
+              ${lastReplaceTag}
+            </div>
+            <span class="status-pill ${pillClass}">${pillText}</span>
+          </div>
+          <div class="forecast-box">${forecastText}${calBtnHtml}</div>
+          <div class="progress-bg"><div class="progress-fill" style="width:${p.pct}%"></div></div>
+          <div class="meta">
+            <span>Thay lúc: ${p.lastOdo.toLocaleString()} km</span>
+            <span>Mốc tiếp: ${nextMilestoneParts.join(' hoặc ')}</span>
+          </div>
+          <div class="actions">
+            <button class="btn btn-reset" onclick="openReplaceModal('${p.id}')">✓ Đã thay mới</button>
+            <button class="btn btn-hist" onclick="openHistoryModal('${p.id}')">📜 Lịch sử (${p.history.length})</button>
+            <button class="btn" onclick="openPartModal('${p.id}')">Sửa</button>
+            <button class="btn btn-del" onclick="deletePart('${p.id}')">Xóa</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderFuelView(v) {
+    const logs = [...(v.fuelLogs || [])].sort((a, b) => b.odo - a.odo);
+    const totalMoney = logs.reduce((s, x) => s + (Number(x.price) || 0), 0);
+    document.getElementById('fuelTotalMoney').innerText = (formatNumberDots(totalMoney) || '0') + ' đ';
+
+    // Tính hiệu suất km/L giữa các lần đổ đầy bình
+    let totalKmTracked = 0, totalLitersTracked = 0, totalCostTracked = 0;
+    const enriched = logs.map((item, idx) => {
+      let kmPerLiter = null, tripKm = 0;
+      if (item.fullTank && item.liters > 0 && idx < logs.length - 1) {
+        const prev = logs[idx + 1];
+        tripKm = item.odo - prev.odo;
+        if (tripKm > 0) {
+          kmPerLiter = tripKm / item.liters;
+          totalKmTracked += tripKm;
+          totalLitersTracked += item.liters;
+          totalCostTracked += item.price;
+        }
+      }
+      return { ...item, kmPerLiter, tripKm };
+    });
+
+    document.getElementById('fuelAvgKmL').innerText = totalLitersTracked > 0
+      ? `${(totalKmTracked / totalLitersTracked).toFixed(1)} km/L`
+      : '-- km/L';
+    document.getElementById('fuelCostPerKm').innerText = totalKmTracked > 0
+      ? `${Math.round(totalCostTracked / totalKmTracked).toLocaleString('vi-VN')} đ/km`
+      : '-- đ/km';
+
+    const listEl = document.getElementById('fuelList');
+    if (enriched.length === 0) {
+      listEl.innerHTML = `<div style="text-align:center; color:#64748b; padding:32px 16px;">Chưa có dữ liệu đổ xăng cho xe này.<br>Bấm <strong>+ Đổ xăng</strong> ở góc dưới để bắt đầu theo dõi mức tiêu hao nhiên liệu.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = enriched.map(f => {
+      const effBadge = f.kmPerLiter
+        ? `<span class="fuel-eff">⛽ ${f.kmPerLiter.toFixed(1)} km/L (+${f.tripKm} km)</span>`
+        : `<span style="font-size:11.5px; color:#64748b;">${f.fullTank ? 'Mốc khởi đầu' : 'Đổ lẻ'}</span>`;
+      return `
+        <div class="fuel-card">
+          <div class="fuel-top">
+            <strong style="font-size:15px;">${(formatNumberDots(f.price) || '0')} đ ${f.liters > 0 ? `(${f.liters} L)` : ''}</strong>
+            ${effBadge}
+          </div>
+          <div class="fuel-meta">
+            <span>📅 ${formatDateVN(f.date)} • ODO: <strong>${f.odo.toLocaleString()} km</strong></span>
+            <button style="background:none; border:none; color:#dc2626; font-size:12px; cursor:pointer; text-decoration:underline;" onclick="deleteFuelLog('${f.id}')">Xóa</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  render();
+</script>
+</body>
+</html>
