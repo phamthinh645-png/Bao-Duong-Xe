@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Sổ Bảo Dưỡng & Đồng Bộ Đám Mây 4.9</title>
+  <title>Sổ Bảo Dưỡng Xe</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -56,7 +56,14 @@
     .daily-info {
       display: flex; justify-content: space-between; align-items: center;
       margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1);
-      font-size: 12px; color: #cbd5e1;
+      font-size: 12px; color: #cbd5e1; gap: 6px; flex-wrap: wrap;
+    }
+    .mode-pill {
+      font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 5px;
+      background: rgba(16, 185, 129, 0.25); color: #6ee7b7; margin-left: 4px;
+    }
+    .mode-pill.manual {
+      background: rgba(148, 163, 184, 0.25); color: #cbd5e1;
     }
     .btn-sync {
       background: #2563eb; color: #fff; border: none; border-radius: 8px;
@@ -146,7 +153,6 @@
     .card.danger { border-left-color: var(--danger); background: #fef2f2; }
     .card.no-cycle { border-left-color: var(--track); }
 
-    /* Tối ưu bố cục phần đầu thẻ để không tạo khoảng trống bên phải */
     .card-top-row {
       display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px;
     }
@@ -262,6 +268,30 @@
       font-size: 12px; padding: 0; cursor: pointer; text-decoration: underline;
     }
 
+    /* ODO History Log List inside Sync ODO Modal */
+    .odo-log-box {
+      margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px;
+    }
+    .odo-log-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12.5px; font-weight: 700; color: #1e293b; margin-bottom: 8px;
+    }
+    .odo-avg-banner {
+      background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534;
+      border-radius: 8px; padding: 8px 10px; font-size: 12px; margin-bottom: 8px;
+    }
+    .odo-log-list {
+      max-height: 170px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px;
+    }
+    .odo-log-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 10px; border-bottom: 1px solid #f1f5f9; font-size: 12px;
+    }
+    .odo-log-row:last-child { border-bottom: none; }
+    .odo-log-del {
+      background: none; border: none; color: var(--danger); font-size: 11.5px; cursor: pointer; padding: 2px 6px;
+    }
+
     .fab {
       position: fixed; bottom: 20px; right: 20px; background: var(--primary); color: #fff;
       border: none; border-radius: 99px; padding: 14px 20px; font-size: 14px; font-weight: 700;
@@ -338,7 +368,7 @@
       <button class="btn-sync" onclick="openSyncOdoModal()">Cập nhật ODO</button>
     </div>
     <div class="daily-info">
-      <span>Mức chạy: <strong id="dailyKmDisplay" style="color:#fff;">0 km/ngày</strong></span>
+      <span>Mức chạy: <strong id="dailyKmDisplay" style="color:#fff;">0 km/ngày</strong><span id="odoModeBadge" class="mode-pill manual">Cố định</span></span>
       <span id="baseOdoInfo">Mốc gốc: 0 km</span>
     </div>
   </div>
@@ -614,7 +644,7 @@
   </div>
 </div>
 
-<!-- Modal Thêm / Sửa Xe -->
+<!-- Modal Thêm / Sửa Xe (Hỗ trợ 2 chế độ tính ODO) -->
 <div class="modal" id="vehicleModal">
   <div class="modal-content">
     <h2 id="vModalTitle">Thêm xe mới</h2>
@@ -627,10 +657,30 @@
       <label>Số ODO thực tế hiện tại (km)</label>
       <input type="number" id="vOdo" inputmode="numeric" placeholder="VD: 25000" />
     </div>
+
     <div class="form-group">
+      <label>Chế độ tính mức chạy mỗi ngày</label>
+      <select id="vOdoMode" onchange="toggleVehicleOdoMode()">
+        <option value="fixed">✏️ Nhập số km/ngày cố định</option>
+        <option value="auto">📈 Tự tính trung bình từ các lần nhập ODO</option>
+      </select>
+    </div>
+
+    <div class="form-group" id="vDailyKmGroup">
       <label>Trung bình mỗi ngày chạy bao nhiêu km?</label>
       <input type="number" id="vDailyKm" inputmode="numeric" placeholder="VD: 25" />
     </div>
+
+    <div class="form-group" id="vAutoOdoHint" style="display:none;">
+      <div class="odo-avg-banner" style="margin-bottom:0;" id="vAutoOdoSummaryText">
+        App sẽ tự lấy (ODO mới nhất − ODO đầu tiên) chia cho số ngày giữa các lần nhập. Khi mới chỉ có 1 mốc ODO, app tạm dùng mức dự phòng bên dưới.
+      </div>
+      <div style="margin-top:8px;">
+        <label>Mức dự phòng khi chưa đủ 2 mốc ngày (km/ngày)</label>
+        <input type="number" id="vFallbackDailyKm" inputmode="numeric" placeholder="VD: 25" />
+      </div>
+    </div>
+
     <div class="form-group" id="vTemplateGroup">
       <label>Danh mục phụ tùng mẫu</label>
       <select id="vTemplate">
@@ -649,17 +699,32 @@
   </div>
 </div>
 
-<!-- Modal Đồng Bộ ODO Thực Tế -->
+<!-- Modal Đồng Bộ ODO Thực Tế & Lịch Sử Các Lần Nhập ODO -->
 <div class="modal" id="syncOdoModal">
   <div class="modal-content">
-    <h2>Đồng bộ ODO thực tế trên đồng hồ xe</h2>
-    <div class="form-group">
-      <label>Số ODO hiện tại (km)</label>
-      <input type="number" id="syncOdoInput" inputmode="numeric" />
+    <h2>Cập nhật ODO thực tế trên đồng hồ xe</h2>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Số ODO hiện tại (km)</label>
+        <input type="number" id="syncOdoInput" inputmode="numeric" />
+      </div>
+      <div class="form-group">
+        <label>Ngày ghi nhận</label>
+        <input type="date" id="syncOdoDateInput" />
+      </div>
     </div>
-    <div class="modal-actions">
+    <div class="modal-actions" style="margin-top:4px;">
       <button class="btn" onclick="closeModals()">Hủy</button>
-      <button class="btn btn-reset" onclick="confirmSyncOdo()">Xác nhận</button>
+      <button class="btn btn-reset" onclick="confirmSyncOdo()">Lưu mốc ODO</button>
+    </div>
+
+    <div class="odo-log-box">
+      <div class="odo-log-header">
+        <span>📊 Lịch sử các lần nhập ODO</span>
+        <span id="odoLogCount" style="color:var(--muted); font-weight:500;">0 mốc</span>
+      </div>
+      <div id="odoAvgInfoBanner" class="odo-avg-banner"></div>
+      <div id="odoLogListContainer" class="odo-log-list"></div>
     </div>
   </div>
 </div>
@@ -752,6 +817,12 @@
     const offset = dateObj.getTimezoneOffset();
     const local = new Date(dateObj.getTime() - offset * 60 * 1000);
     return local.toISOString().split('T')[0];
+  }
+
+  function isoDateToMidnightMs(isoDateStr) {
+    if (!isoDateStr) return getTodayMidnight();
+    const [y, m, d] = isoDateStr.split('-').map(Number);
+    return new Date(y, m - 1, d, 0, 0, 0, 0).getTime();
   }
 
   function formatDateVN(isoDateStr) {
@@ -855,9 +926,11 @@
         id: 'v1',
         name: 'Honda Winner X V3',
         type: 'sport',
+        odoMode: 'fixed',
         baseOdo: 25000,
         baseDate: getTodayMidnight(),
         dailyKm: 25,
+        odoLogs: [{ id: 'o_init', date: getTodayInputDate(), odo: 25000 }],
         parts: TEMPLATES.sport(25000),
         fuelLogs: []
       }
@@ -869,6 +942,11 @@
   appData.vehicles.forEach(v => {
     if (!v.fuelLogs) v.fuelLogs = [];
     if (!v.type) v.type = 'sport';
+    if (!v.odoMode) v.odoMode = 'fixed';
+    if (!Array.isArray(v.odoLogs)) {
+      const initDate = v.baseDate ? toISODateStr(new Date(v.baseDate)) : getTodayInputDate();
+      v.odoLogs = [{ id: 'o_init_' + v.id, date: initDate, odo: v.baseOdo || 0 }];
+    }
     v.parts.forEach((p, idx) => {
       if (!p.history) p.history = [];
       if (!p.lastDate) p.lastDate = p.history.length > 0 ? p.history[0].date : getTodayInputDate();
@@ -1068,11 +1146,67 @@
     return appData.vehicles.find(v => v.id === appData.activeVehicleId) || appData.vehicles[0];
   }
 
+  // --- Tính toán Mức chạy trung bình & ODO ước tính (Hỗ trợ 2 chế độ: fixed & auto) ---
+  function getVehicleOdoStats(vehicle) {
+    const logs = [...(vehicle.odoLogs || [])].sort((a, b) => a.date.localeCompare(b.date) || a.odo - b.odo);
+    let calculatedAvg = null;
+    let spanDays = 0;
+    let spanKm = 0;
+
+    if (logs.length >= 2) {
+      const first = logs[0];
+      const last = logs[logs.length - 1];
+      const msPerDay = 24 * 60 * 60 * 1000;
+      spanDays = Math.round((isoDateToMidnightMs(last.date) - isoDateToMidnightMs(first.date)) / msPerDay);
+      spanKm = last.odo - first.odo;
+      if (spanDays >= 1 && spanKm >= 0) {
+        calculatedAvg = Math.round(spanKm / spanDays);
+      }
+    }
+
+    const effectiveDailyKm = (vehicle.odoMode === 'auto' && calculatedAvg !== null)
+      ? calculatedAvg
+      : (vehicle.dailyKm || 0);
+
+    return {
+      logs,
+      calculatedAvg,
+      spanDays,
+      spanKm,
+      effectiveDailyKm,
+      isAutoReady: vehicle.odoMode === 'auto' && calculatedAvg !== null
+    };
+  }
+
   function getCurrentEstimatedOdo(vehicle) {
     const msPerDay = 24 * 60 * 60 * 1000;
+    const stats = getVehicleOdoStats(vehicle);
     const daysElapsed = Math.max(0, Math.floor((getTodayMidnight() - vehicle.baseDate) / msPerDay));
-    const addedKm = daysElapsed * (vehicle.dailyKm || 0);
-    return { currentOdo: vehicle.baseOdo + addedKm, addedKm, daysElapsed };
+    const addedKm = daysElapsed * stats.effectiveDailyKm;
+    return {
+      currentOdo: vehicle.baseOdo + addedKm,
+      addedKm,
+      daysElapsed,
+      effectiveDailyKm: stats.effectiveDailyKm,
+      stats
+    };
+  }
+
+  function recordOdoPoint(vehicle, odo, isoDate) {
+    if (!vehicle.odoLogs) vehicle.odoLogs = [];
+    const existingIdx = vehicle.odoLogs.findIndex(item => item.date === isoDate);
+    if (existingIdx > -1) {
+      vehicle.odoLogs[existingIdx].odo = Math.max(vehicle.odoLogs[existingIdx].odo, odo);
+    } else {
+      vehicle.odoLogs.push({ id: 'o_' + Date.now() + '_' + Math.floor(Math.random() * 1000), date: isoDate, odo });
+    }
+    vehicle.odoLogs.sort((a, b) => a.date.localeCompare(b.date) || a.odo - b.odo);
+
+    const latest = vehicle.odoLogs[vehicle.odoLogs.length - 1];
+    if (latest) {
+      vehicle.baseOdo = latest.odo;
+      vehicle.baseDate = isoDateToMidnightMs(latest.date);
+    }
   }
 
   function switchTab(tab) {
@@ -1296,6 +1430,11 @@
       p.lastDate = latestByOdo.date;
     }
 
+    const est = getCurrentEstimatedOdo(v);
+    if (odo >= est.currentOdo || odo > v.baseOdo) {
+      recordOdoPoint(v, odo, date);
+    }
+
     closeModals();
     saveAppData();
     if (histId) openHistoryModal(partId);
@@ -1394,9 +1533,8 @@
 
     v.fuelLogs.push({ id: 'f_' + Date.now(), odo, date, price, liters, fullTank });
     const est = getCurrentEstimatedOdo(v);
-    if (odo > est.currentOdo) {
-      v.baseOdo = odo;
-      v.baseDate = getTodayMidnight();
+    if (odo >= est.currentOdo || odo > v.baseOdo) {
+      recordOdoPoint(v, odo, date);
     }
     closeModals();
     saveAppData();
@@ -1504,6 +1642,13 @@
     }
   }
 
+  // --- Vehicle & ODO Mode Modals ---
+  function toggleVehicleOdoMode() {
+    const mode = document.getElementById('vOdoMode').value;
+    document.getElementById('vDailyKmGroup').style.display = mode === 'fixed' ? 'block' : 'none';
+    document.getElementById('vAutoOdoHint').style.display = mode === 'auto' ? 'block' : 'none';
+  }
+
   function openVehicleModal(isEdit) {
     const modal = document.getElementById('vehicleModal');
     const v = getActiveVehicle();
@@ -1514,17 +1659,31 @@
       document.getElementById('vModalTitle').innerText = 'Chỉnh sửa thông tin xe';
       document.getElementById('vName').value = v.name;
       document.getElementById('vOdo').value = est.currentOdo;
+      document.getElementById('vOdoMode').value = v.odoMode || 'fixed';
       document.getElementById('vDailyKm').value = v.dailyKm;
+      document.getElementById('vFallbackDailyKm').value = v.dailyKm;
       document.getElementById('vTemplateGroup').style.display = 'none';
       document.getElementById('btnDeleteVehicle').style.display = appData.vehicles.length > 1 ? 'inline-block' : 'none';
+
+      const stats = est.stats;
+      const summaryEl = document.getElementById('vAutoOdoSummaryText');
+      if (stats.calculatedAvg !== null) {
+        summaryEl.innerHTML = `✅ Đang tự tính từ <strong>${stats.logs.length} mốc ODO</strong>: chạy <strong>${stats.spanKm.toLocaleString()} km</strong> trong <strong>${stats.spanDays} ngày</strong> $\\rightarrow$ Trung bình <strong>${stats.calculatedAvg} km/ngày</strong>.`;
+      } else {
+        summaryEl.innerHTML = `ℹ️ Hiện có <strong>${stats.logs.length} mốc ODO</strong>. Cần ít nhất 2 mốc ở 2 ngày khác nhau để tự tính trung bình (tạm dùng mức dự phòng bên dưới).`;
+      }
     } else {
       document.getElementById('vModalTitle').innerText = 'Thêm xe mới';
       document.getElementById('vName').value = '';
       document.getElementById('vOdo').value = '';
+      document.getElementById('vOdoMode').value = 'fixed';
       document.getElementById('vDailyKm').value = '25';
+      document.getElementById('vFallbackDailyKm').value = '25';
       document.getElementById('vTemplateGroup').style.display = 'block';
       document.getElementById('btnDeleteVehicle').style.display = 'none';
+      document.getElementById('vAutoOdoSummaryText').innerHTML = `App sẽ tự lấy (ODO mới nhất − ODO đầu tiên) chia cho số ngày giữa các lần nhập. Khi mới có 1 mốc ODO, app tạm dùng mức dự phòng bên dưới.`;
     }
+    toggleVehicleOdoMode();
     modal.classList.add('active');
   }
 
@@ -1532,26 +1691,36 @@
     const isEdit = document.getElementById('vEditMode').value === '1';
     const name = document.getElementById('vName').value.trim();
     const odo = parseInt(document.getElementById('vOdo').value, 10) || 0;
-    const dailyKm = Math.max(0, parseInt(document.getElementById('vDailyKm').value, 10) || 0);
+    const odoMode = document.getElementById('vOdoMode').value;
+    const rawDaily = odoMode === 'auto'
+      ? document.getElementById('vFallbackDailyKm').value
+      : document.getElementById('vDailyKm').value;
+    const dailyKm = Math.max(0, parseInt(rawDaily, 10) || 0);
 
     if (!name) return alert('Vui lòng nhập tên xe!');
 
     if (isEdit) {
       const v = getActiveVehicle();
       v.name = name;
-      v.baseOdo = odo;
-      v.baseDate = getTodayMidnight();
+      v.odoMode = odoMode;
       v.dailyKm = dailyKm;
+      const est = getCurrentEstimatedOdo(v);
+      if (odo !== est.currentOdo) {
+        recordOdoPoint(v, odo, getTodayInputDate());
+      }
     } else {
       const tpl = document.getElementById('vTemplate').value;
       const newId = 'v_' + Date.now();
+      const todayStr = getTodayInputDate();
       appData.vehicles.push({
         id: newId,
         name,
         type: tpl,
+        odoMode,
         baseOdo: odo,
         baseDate: getTodayMidnight(),
         dailyKm,
+        odoLogs: [{ id: 'o_' + Date.now(), date: todayStr, odo }],
         parts: TEMPLATES[tpl](odo),
         fuelLogs: []
       });
@@ -1576,17 +1745,67 @@
     const v = getActiveVehicle();
     const est = getCurrentEstimatedOdo(v);
     document.getElementById('syncOdoInput').value = est.currentOdo;
+    document.getElementById('syncOdoDateInput').value = getTodayInputDate();
+    renderOdoLogsInModal(v);
     document.getElementById('syncOdoModal').classList.add('active');
+  }
+
+  function renderOdoLogsInModal(v) {
+    const stats = getVehicleOdoStats(v);
+    const logsDesc = [...stats.logs].reverse();
+    document.getElementById('odoLogCount').innerText = `${logsDesc.length} mốc`;
+
+    const bannerEl = document.getElementById('odoAvgInfoBanner');
+    if (stats.calculatedAvg !== null) {
+      const modeNote = v.odoMode === 'auto'
+        ? '<strong>Đang áp dụng</strong> mức tự tính này'
+        : 'Đang dùng mức cố định (bấm <strong>⚙️ Xe</strong> để bật tự tính)';
+      bannerEl.innerHTML = `📈 Trung bình thực tế: <strong>${stats.calculatedAvg} km/ngày</strong> (${stats.spanKm.toLocaleString()} km / ${stats.spanDays} ngày) • ${modeNote}`;
+    } else {
+      bannerEl.innerHTML = `ℹ️ Nhập thêm ODO vào các ngày khác nhau để app tự tính mức chạy trung bình/ngày.`;
+    }
+
+    const listEl = document.getElementById('odoLogListContainer');
+    if (logsDesc.length === 0) {
+      listEl.innerHTML = `<div style="padding:12px; text-align:center; color:#64748b; font-size:12px;">Chưa có mốc ODO nào.</div>`;
+    } else {
+      listEl.innerHTML = logsDesc.map(item => `
+        <div class="odo-log-row">
+          <span>📅 ${formatDateVN(item.date)} — <strong>${item.odo.toLocaleString()} km</strong></span>
+          ${logsDesc.length > 1 ? `<button class="odo-log-del" onclick="deleteOdoLogItem('${item.id}')">Xóa</button>` : ''}
+        </div>
+      `).join('');
+    }
+  }
+
+  function deleteOdoLogItem(logId) {
+    const v = getActiveVehicle();
+    if (!v.odoLogs || v.odoLogs.length <= 1) return alert('Cần giữ lại ít nhất 1 mốc ODO!');
+    v.odoLogs = v.odoLogs.filter(x => x.id !== logId);
+    v.odoLogs.sort((a, b) => a.date.localeCompare(b.date) || a.odo - b.odo);
+    const latest = v.odoLogs[v.odoLogs.length - 1];
+    if (latest) {
+      v.baseOdo = latest.odo;
+      v.baseDate = isoDateToMidnightMs(latest.date);
+    }
+    saveAppData();
+    renderOdoLogsInModal(v);
   }
 
   function confirmSyncOdo() {
     const val = parseInt(document.getElementById('syncOdoInput').value, 10);
+    const dateStr = document.getElementById('syncOdoDateInput').value || getTodayInputDate();
     if (!isNaN(val) && val >= 0) {
       const v = getActiveVehicle();
-      v.baseOdo = val;
-      v.baseDate = getTodayMidnight();
+      recordOdoPoint(v, val, dateStr);
       closeModals();
       saveAppData();
+      const stats = getVehicleOdoStats(v);
+      if (v.odoMode === 'auto' && stats.calculatedAvg !== null) {
+        showToast(`✅ Đã cập nhật ODO! Mức chạy TB: ${stats.calculatedAvg} km/ngày`);
+      } else {
+        showToast(`✅ Đã lưu mốc ODO ${val.toLocaleString()} km`);
+      }
     }
   }
 
@@ -1633,6 +1852,7 @@
   function evaluateParts(v, est) {
     const todayMs = getTodayMidnight();
     const msPerDay = 24 * 60 * 60 * 1000;
+    const dailyRate = est.effectiveDailyKm;
 
     return [...v.parts].map((p, idx) => {
       if (!p.history) p.history = [];
@@ -1668,9 +1888,9 @@
           kmStatus = 'warn';
         }
 
-        if (v.dailyKm > 0) {
-          kmDaysToMin = Math.ceil(kmRemainingToMin / v.dailyKm);
-          kmDaysToMax = Math.ceil(kmRemainingToMax / v.dailyKm);
+        if (dailyRate > 0) {
+          kmDaysToMin = Math.ceil(kmRemainingToMin / dailyRate);
+          kmDaysToMax = Math.ceil(kmRemainingToMax / dailyRate);
           kmMinDate = new Date(todayMs + kmDaysToMin * msPerDay);
           kmMaxDate = new Date(todayMs + kmDaysToMax * msPerDay);
         }
@@ -1763,7 +1983,17 @@
     document.getElementById('autoAddedBadge').innerText = est.addedKm > 0
       ? `+${est.addedKm.toLocaleString()} km (${est.daysElapsed} ngày)`
       : 'Đã đồng bộ hôm nay';
-    document.getElementById('dailyKmDisplay').innerText = `${v.dailyKm} km/ngày`;
+    document.getElementById('dailyKmDisplay').innerText = `${est.effectiveDailyKm} km/ngày`;
+
+    const modeBadge = document.getElementById('odoModeBadge');
+    if (v.odoMode === 'auto') {
+      modeBadge.className = 'mode-pill';
+      modeBadge.innerText = est.stats.isAutoReady ? `Tự tính (${est.stats.logs.length} mốc)` : 'Tự tính (Dự phòng)';
+    } else {
+      modeBadge.className = 'mode-pill manual';
+      modeBadge.innerText = 'Cố định';
+    }
+
     document.getElementById('baseOdoInfo').innerText = `Mốc gốc: ${v.baseOdo.toLocaleString()} km (${baseDateStr})`;
 
     if (activeTab === 'parts') renderPartsView(v, est);
