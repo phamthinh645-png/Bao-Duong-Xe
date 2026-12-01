@@ -278,7 +278,7 @@
     }
     .odo-avg-banner {
       background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534;
-      border-radius: 8px; padding: 8px 10px; font-size: 12px; margin-bottom: 8px;
+      border-radius: 8px; padding: 8px 10px; font-size: 12px; margin-bottom: 8px; line-height: 1.45;
     }
     .odo-log-list {
       max-height: 170px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px;
@@ -288,6 +288,11 @@
       padding: 7px 10px; border-bottom: 1px solid #f1f5f9; font-size: 12px;
     }
     .odo-log-row:last-child { border-bottom: none; }
+    .odo-log-row.used-pair { background: #f0fdf4; }
+    .odo-pair-tag {
+      font-size: 10px; font-weight: 700; background: #dcfce7; color: #166534;
+      padding: 1px 5px; border-radius: 4px; margin-left: 4px;
+    }
     .odo-log-del {
       background: none; border: none; color: var(--danger); font-size: 11.5px; cursor: pointer; padding: 2px 6px;
     }
@@ -644,7 +649,7 @@
   </div>
 </div>
 
-<!-- Modal Thêm / Sửa Xe (Hỗ trợ 2 chế độ tính ODO) -->
+<!-- Modal Thêm / Sửa Xe (Tính trung bình từ 2 lần ODO gần nhất) -->
 <div class="modal" id="vehicleModal">
   <div class="modal-content">
     <h2 id="vModalTitle">Thêm xe mới</h2>
@@ -662,7 +667,7 @@
       <label>Chế độ tính mức chạy mỗi ngày</label>
       <select id="vOdoMode" onchange="toggleVehicleOdoMode()">
         <option value="fixed">✏️ Nhập số km/ngày cố định</option>
-        <option value="auto">📈 Tự tính trung bình từ các lần nhập ODO</option>
+        <option value="auto">📈 Tự tính trung bình từ 2 lần nhập ODO gần nhất</option>
       </select>
     </div>
 
@@ -673,7 +678,7 @@
 
     <div class="form-group" id="vAutoOdoHint" style="display:none;">
       <div class="odo-avg-banner" style="margin-bottom:0;" id="vAutoOdoSummaryText">
-        App sẽ tự lấy (ODO mới nhất − ODO đầu tiên) chia cho số ngày giữa các lần nhập. Khi mới chỉ có 1 mốc ODO, app tạm dùng mức dự phòng bên dưới.
+        App sẽ tự lấy chênh lệch km chia cho số ngày của 2 lần cập nhật ODO gần nhất. Khi mới chỉ có 1 mốc ODO, app tạm dùng mức dự phòng bên dưới.
       </div>
       <div style="margin-top:8px;">
         <label>Mức dự phòng khi chưa đủ 2 mốc ngày (km/ngày)</label>
@@ -1146,19 +1151,22 @@
     return appData.vehicles.find(v => v.id === appData.activeVehicleId) || appData.vehicles[0];
   }
 
-  // --- Tính toán Mức chạy trung bình & ODO ước tính (Hỗ trợ 2 chế độ: fixed & auto) ---
+  // --- Tính trung bình dựa trên ĐÚNG 2 LẦN NHẬP ODO GẦN NHẤT ---
   function getVehicleOdoStats(vehicle) {
     const logs = [...(vehicle.odoLogs || [])].sort((a, b) => a.date.localeCompare(b.date) || a.odo - b.odo);
     let calculatedAvg = null;
     let spanDays = 0;
     let spanKm = 0;
+    let pairIds = [];
 
     if (logs.length >= 2) {
-      const first = logs[0];
+      const prev = logs[logs.length - 2];
       const last = logs[logs.length - 1];
       const msPerDay = 24 * 60 * 60 * 1000;
-      spanDays = Math.round((isoDateToMidnightMs(last.date) - isoDateToMidnightMs(first.date)) / msPerDay);
-      spanKm = last.odo - first.odo;
+      spanDays = Math.round((isoDateToMidnightMs(last.date) - isoDateToMidnightMs(prev.date)) / msPerDay);
+      spanKm = last.odo - prev.odo;
+      pairIds = [prev.id, last.id];
+
       if (spanDays >= 1 && spanKm >= 0) {
         calculatedAvg = Math.round(spanKm / spanDays);
       }
@@ -1173,6 +1181,7 @@
       calculatedAvg,
       spanDays,
       spanKm,
+      pairIds,
       effectiveDailyKm,
       isAutoReady: vehicle.odoMode === 'auto' && calculatedAvg !== null
     };
@@ -1668,9 +1677,9 @@
       const stats = est.stats;
       const summaryEl = document.getElementById('vAutoOdoSummaryText');
       if (stats.calculatedAvg !== null) {
-        summaryEl.innerHTML = `✅ Đang tự tính từ <strong>${stats.logs.length} mốc ODO</strong>: chạy <strong>${stats.spanKm.toLocaleString()} km</strong> trong <strong>${stats.spanDays} ngày</strong> $\\rightarrow$ Trung bình <strong>${stats.calculatedAvg} km/ngày</strong>.`;
+        summaryEl.innerHTML = `✅ Tính từ <strong>2 mốc ODO gần nhất</strong>: chạy <strong>${stats.spanKm.toLocaleString()} km</strong> trong <strong>${stats.spanDays} ngày</strong> → Trung bình <strong>${stats.calculatedAvg} km/ngày</strong>.`;
       } else {
-        summaryEl.innerHTML = `ℹ️ Hiện có <strong>${stats.logs.length} mốc ODO</strong>. Cần ít nhất 2 mốc ở 2 ngày khác nhau để tự tính trung bình (tạm dùng mức dự phòng bên dưới).`;
+        summaryEl.innerHTML = `ℹ️ Hiện có <strong>${stats.logs.length} mốc ODO</strong>. Cần 2 mốc ở 2 ngày khác nhau để tự tính trung bình (tạm dùng mức dự phòng bên dưới).`;
       }
     } else {
       document.getElementById('vModalTitle').innerText = 'Thêm xe mới';
@@ -1681,7 +1690,7 @@
       document.getElementById('vFallbackDailyKm').value = '25';
       document.getElementById('vTemplateGroup').style.display = 'block';
       document.getElementById('btnDeleteVehicle').style.display = 'none';
-      document.getElementById('vAutoOdoSummaryText').innerHTML = `App sẽ tự lấy (ODO mới nhất − ODO đầu tiên) chia cho số ngày giữa các lần nhập. Khi mới có 1 mốc ODO, app tạm dùng mức dự phòng bên dưới.`;
+      document.getElementById('vAutoOdoSummaryText').innerHTML = `App sẽ tự lấy chênh lệch km chia cho số ngày của 2 lần cập nhật ODO gần nhất. Khi mới chỉ có 1 mốc ODO, app tạm dùng mức dự phòng bên dưới.`;
     }
     toggleVehicleOdoMode();
     modal.classList.add('active');
@@ -1760,21 +1769,27 @@
       const modeNote = v.odoMode === 'auto'
         ? '<strong>Đang áp dụng</strong> mức tự tính này'
         : 'Đang dùng mức cố định (bấm <strong>⚙️ Xe</strong> để bật tự tính)';
-      bannerEl.innerHTML = `📈 Trung bình thực tế: <strong>${stats.calculatedAvg} km/ngày</strong> (${stats.spanKm.toLocaleString()} km / ${stats.spanDays} ngày) • ${modeNote}`;
+      bannerEl.innerHTML = `📈 2 lần ODO gần nhất: <strong>${stats.calculatedAvg} km/ngày</strong> (${stats.spanKm.toLocaleString()} km / ${stats.spanDays} ngày) • ${modeNote}`;
     } else {
-      bannerEl.innerHTML = `ℹ️ Nhập thêm ODO vào các ngày khác nhau để app tự tính mức chạy trung bình/ngày.`;
+      bannerEl.innerHTML = `ℹ️ Nhập thêm ODO vào các ngày khác nhau để app tự tính trung bình từ 2 mốc gần nhất.`;
     }
 
     const listEl = document.getElementById('odoLogListContainer');
     if (logsDesc.length === 0) {
       listEl.innerHTML = `<div style="padding:12px; text-align:center; color:#64748b; font-size:12px;">Chưa có mốc ODO nào.</div>`;
     } else {
-      listEl.innerHTML = logsDesc.map(item => `
-        <div class="odo-log-row">
-          <span>📅 ${formatDateVN(item.date)} — <strong>${item.odo.toLocaleString()} km</strong></span>
-          ${logsDesc.length > 1 ? `<button class="odo-log-del" onclick="deleteOdoLogItem('${item.id}')">Xóa</button>` : ''}
-        </div>
-      `).join('');
+      listEl.innerHTML = logsDesc.map(item => {
+        const isPair = stats.pairIds.includes(item.id);
+        return `
+          <div class="odo-log-row ${isPair ? 'used-pair' : ''}">
+            <span>
+              📅 ${formatDateVN(item.date)} — <strong>${item.odo.toLocaleString()} km</strong>
+              ${isPair ? '<span class="odo-pair-tag">Đang tính TB</span>' : ''}
+            </span>
+            ${logsDesc.length > 1 ? `<button class="odo-log-del" onclick="deleteOdoLogItem('${item.id}')">Xóa</button>` : ''}
+          </div>
+        `;
+      }).join('');
     }
   }
 
@@ -1802,7 +1817,7 @@
       saveAppData();
       const stats = getVehicleOdoStats(v);
       if (v.odoMode === 'auto' && stats.calculatedAvg !== null) {
-        showToast(`✅ Đã cập nhật ODO! Mức chạy TB: ${stats.calculatedAvg} km/ngày`);
+        showToast(`✅ Đã cập nhật ODO! TB 2 lần gần nhất: ${stats.calculatedAvg} km/ngày`);
       } else {
         showToast(`✅ Đã lưu mốc ODO ${val.toLocaleString()} km`);
       }
@@ -1988,7 +2003,7 @@
     const modeBadge = document.getElementById('odoModeBadge');
     if (v.odoMode === 'auto') {
       modeBadge.className = 'mode-pill';
-      modeBadge.innerText = est.stats.isAutoReady ? `Tự tính (${est.stats.logs.length} mốc)` : 'Tự tính (Dự phòng)';
+      modeBadge.innerText = est.stats.isAutoReady ? 'Tự tính (2 mốc gần nhất)' : 'Tự tính (Dự phòng)';
     } else {
       modeBadge.className = 'mode-pill manual';
       modeBadge.innerText = 'Cố định';
