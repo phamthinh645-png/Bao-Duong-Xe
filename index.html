@@ -4,9 +4,119 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sổ Bảo Dưỡng" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="application-name" content="Sổ Bảo Dưỡng" />
   <meta name="theme-color" content="#0f172a" />
   <title>Sổ Bảo Dưỡng Xe</title>
+
+  <!-- Icon nhúng trực tiếp (SVG & PNG tự động sinh cho cả iOS và Android) -->
+  <link id="appIconLink" rel="icon" type="image/png" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" />
+  <link id="manifestLink" rel="manifest" />
+
+  <script>
+    // Tự động vẽ icon độ nét cao 512x512px và nhúng vào manifest ngay khi tải trang
+    (function setupAppIconAndManifest() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        // Nền gradient xanh đậm hiện đại
+        const grad = ctx.createLinearGradient(0, 0, 512, 512);
+        grad.addColorStop(0, '#1e3a8a');
+        grad.addColorStop(0.5, '#0f172a');
+        grad.addColorStop(1, '#020617');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Vòng tròn sáng trang trí ở giữa
+        const glow = ctx.createRadialGradient(256, 235, 30, 256, 235, 195);
+        glow.addColorStop(0, 'rgba(59, 130, 246, 0.38)');
+        glow.addColorStop(1, 'rgba(59, 130, 246, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Vẽ vòng đồng hồ tốc độ / bảo dưỡng
+        ctx.beginPath();
+        ctx.arc(256, 235, 148, Math.PI * 0.78, Math.PI * 2.22);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 22;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // Cung tiến trình màu xanh dương - xanh ngọc
+        const arcGrad = ctx.createLinearGradient(110, 235, 400, 235);
+        arcGrad.addColorStop(0, '#38bdf8');
+        arcGrad.addColorStop(0.6, '#3b82f6');
+        arcGrad.addColorStop(1, '#22c55e');
+        ctx.beginPath();
+        ctx.arc(256, 235, 148, Math.PI * 0.78, Math.PI * 1.92);
+        ctx.strokeStyle = arcGrad;
+        ctx.lineWidth = 22;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // Vẽ biểu tượng cờ-lê bảo dưỡng màu trắng ở trung tâm
+        ctx.save();
+        ctx.translate(256, 235);
+        ctx.rotate(-Math.PI / 4);
+        ctx.fillStyle = '#f8fafc';
+        // Thân cờ-lê
+        ctx.beginPath();
+        ctx.roundRect(-18, -75, 36, 150, 14);
+        ctx.fill();
+        // Đầu ngàm trên
+        ctx.beginPath();
+        ctx.arc(0, -78, 38, 0, Math.PI * 2);
+        ctx.fill();
+        // Rãnh ngàm cờ-lê
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.roundRect(-15, -112, 30, 48, 6);
+        ctx.fill();
+        // Đầu tròn dưới
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(0, 78, 28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#3b82f6';
+        ctx.beginPath();
+        ctx.arc(0, 78, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Nhãn chữ "ODO & CARE" gọn gàng phía dưới
+        ctx.fillStyle = '#93c5fd';
+        ctx.font = 'bold 34px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('BẢO DƯỠNG XE', 256, 442);
+
+        const pngDataUrl = canvas.toDataURL('image/png');
+        document.getElementById('appIconLink').href = pngDataUrl;
+        document.getElementById('appleTouchIconLink').href = pngDataUrl;
+
+        // Tạo Web App Manifest động để Android nhận icon và mở toàn màn hình
+        const manifest = {
+          name: 'Sổ Bảo Dưỡng & Chi Phí Xe',
+          short_name: 'Sổ Bảo Dưỡng',
+          start_url: window.location.href,
+          display: 'standalone',
+          background_color: '#0f172a',
+          theme_color: '#0f172a',
+          icons: [
+            { src: pngDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        document.getElementById('manifestLink').href = URL.createObjectURL(manifestBlob);
+      } catch (e) {}
+    })();
+  </script>
+
   <style>
     :root {
       --bg: #f1f5f9;
@@ -268,7 +378,6 @@
       font-size: 12px; padding: 0; cursor: pointer; text-decoration: underline;
     }
 
-    /* ODO History Log List inside Sync ODO Modal */
     .odo-log-box {
       margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px;
     }
@@ -649,7 +758,7 @@
   </div>
 </div>
 
-<!-- Modal Thêm / Sửa Xe (Tính trung bình từ 2 lần ODO gần nhất) -->
+<!-- Modal Thêm / Sửa Xe -->
 <div class="modal" id="vehicleModal">
   <div class="modal-content">
     <h2 id="vModalTitle">Thêm xe mới</h2>
@@ -1151,7 +1260,6 @@
     return appData.vehicles.find(v => v.id === appData.activeVehicleId) || appData.vehicles[0];
   }
 
-  // --- Tính trung bình dựa trên ĐÚNG 2 LẦN NHẬP ODO GẦN NHẤT ---
   function getVehicleOdoStats(vehicle) {
     const logs = [...(vehicle.odoLogs || [])].sort((a, b) => a.date.localeCompare(b.date) || a.odo - b.odo);
     let calculatedAvg = null;
@@ -1651,7 +1759,6 @@
     }
   }
 
-  // --- Vehicle & ODO Mode Modals ---
   function toggleVehicleOdoMode() {
     const mode = document.getElementById('vOdoMode').value;
     document.getElementById('vDailyKmGroup').style.display = mode === 'fixed' ? 'block' : 'none';
