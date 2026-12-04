@@ -11,13 +11,11 @@
   <meta name="theme-color" content="#0f172a" />
   <title>Sổ Bảo Dưỡng Xe</title>
 
-  <!-- Icon nhúng trực tiếp (SVG & PNG tự động sinh cho cả iOS và Android) -->
   <link id="appIconLink" rel="icon" type="image/png" />
   <link id="appleTouchIconLink" rel="apple-touch-icon" />
   <link id="manifestLink" rel="manifest" />
 
   <script>
-    // Tự động vẽ icon độ nét cao 512x512px và nhúng vào manifest ngay khi tải trang
     (function setupAppIconAndManifest() {
       try {
         const canvas = document.createElement('canvas');
@@ -25,7 +23,6 @@
         canvas.height = 512;
         const ctx = canvas.getContext('2d');
 
-        // Nền gradient xanh đậm hiện đại
         const grad = ctx.createLinearGradient(0, 0, 512, 512);
         grad.addColorStop(0, '#1e3a8a');
         grad.addColorStop(0.5, '#0f172a');
@@ -33,14 +30,12 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 512, 512);
 
-        // Vòng tròn sáng trang trí ở giữa
         const glow = ctx.createRadialGradient(256, 235, 30, 256, 235, 195);
         glow.addColorStop(0, 'rgba(59, 130, 246, 0.38)');
         glow.addColorStop(1, 'rgba(59, 130, 246, 0)');
         ctx.fillStyle = glow;
         ctx.fillRect(0, 0, 512, 512);
 
-        // Vẽ vòng đồng hồ tốc độ / bảo dưỡng
         ctx.beginPath();
         ctx.arc(256, 235, 148, Math.PI * 0.78, Math.PI * 2.22);
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
@@ -48,7 +43,6 @@
         ctx.lineCap = 'round';
         ctx.stroke();
 
-        // Cung tiến trình màu xanh dương - xanh ngọc
         const arcGrad = ctx.createLinearGradient(110, 235, 400, 235);
         arcGrad.addColorStop(0, '#38bdf8');
         arcGrad.addColorStop(0.6, '#3b82f6');
@@ -60,25 +54,20 @@
         ctx.lineCap = 'round';
         ctx.stroke();
 
-        // Vẽ biểu tượng cờ-lê bảo dưỡng màu trắng ở trung tâm
         ctx.save();
         ctx.translate(256, 235);
         ctx.rotate(-Math.PI / 4);
         ctx.fillStyle = '#f8fafc';
-        // Thân cờ-lê
         ctx.beginPath();
         ctx.roundRect(-18, -75, 36, 150, 14);
         ctx.fill();
-        // Đầu ngàm trên
         ctx.beginPath();
         ctx.arc(0, -78, 38, 0, Math.PI * 2);
         ctx.fill();
-        // Rãnh ngàm cờ-lê
         ctx.fillStyle = '#0f172a';
         ctx.beginPath();
         ctx.roundRect(-15, -112, 30, 48, 6);
         ctx.fill();
-        // Đầu tròn dưới
         ctx.fillStyle = '#f8fafc';
         ctx.beginPath();
         ctx.arc(0, 78, 28, 0, Math.PI * 2);
@@ -89,7 +78,6 @@
         ctx.fill();
         ctx.restore();
 
-        // Nhãn chữ "ODO & CARE" gọn gàng phía dưới
         ctx.fillStyle = '#93c5fd';
         ctx.font = 'bold 34px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
         ctx.textAlign = 'center';
@@ -99,7 +87,6 @@
         document.getElementById('appIconLink').href = pngDataUrl;
         document.getElementById('appleTouchIconLink').href = pngDataUrl;
 
-        // Tạo Web App Manifest động để Android nhận icon và mở toàn màn hình
         const manifest = {
           name: 'Sổ Bảo Dưỡng & Chi Phí Xe',
           short_name: 'Sổ Bảo Dưỡng',
@@ -107,9 +94,7 @@
           display: 'standalone',
           background_color: '#0f172a',
           theme_color: '#0f172a',
-          icons: [
-            { src: pngDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-          ]
+          icons: [{ src: pngDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
         };
         const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
         document.getElementById('manifestLink').href = URL.createObjectURL(manifestBlob);
@@ -335,6 +320,36 @@
       z-index: 50; display: none; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
     }
 
+    /* Fuel Tab & Live Price Bar */
+    .fuel-price-bar {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 10px;
+    }
+    .fuel-price-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px;
+    }
+    .fuel-price-title { font-size: 12px; font-weight: 700; color: #0f172a; }
+    .fuel-region-select {
+      border: 1px solid #cbd5e1; border-radius: 6px; padding: 3px 6px;
+      font-size: 11.5px; font-weight: 600; background: #f8fafc; color: #334155;
+    }
+    .btn-refresh-fuel {
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8;
+      border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .fuel-price-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    }
+    .fuel-price-chip {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 5px; text-align: center;
+    }
+    .fuel-price-chip span { display: block; font-size: 10px; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+    .fuel-price-chip strong { font-size: 12.5px; color: #0284c7; }
+    .fuel-price-foot {
+      font-size: 10.5px; color: var(--muted); margin-top: 6px; text-align: right;
+    }
+
     .fuel-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .fuel-stat-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 10px;
@@ -346,10 +361,14 @@
       background: var(--card); border: 1px solid var(--border); border-left: 4px solid #0284c7;
       border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
     }
-    .fuel-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .fuel-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 6px; }
+    .fuel-type-tag {
+      display: inline-block; font-size: 11px; font-weight: 700; background: #f1f5f9;
+      color: #334155; padding: 2px 7px; border-radius: 5px; margin-bottom: 4px;
+    }
     .fuel-eff {
-      background: #e0f2fe; color: #0369a1; font-weight: 800; font-size: 13px;
-      padding: 3px 9px; border-radius: 99px;
+      background: #e0f2fe; color: #0369a1; font-weight: 800; font-size: 12.5px;
+      padding: 3px 9px; border-radius: 99px; white-space: nowrap;
     }
     .fuel-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 4px; }
 
@@ -533,6 +552,22 @@
 
 <!-- TAB 2: NHẬT KÝ ĐỔ XĂNG -->
 <div class="container" id="viewFuel" style="display:none;">
+  <!-- Bảng giá xăng Petrolimex tự động cập nhật -->
+  <div class="fuel-price-bar">
+    <div class="fuel-price-head">
+      <span class="fuel-price-title">⛽ Giá xăng Petrolimex</span>
+      <div style="display:flex; gap:5px; align-items:center;">
+        <select id="fuelRegionSelect" class="fuel-region-select" onchange="changeFuelRegion()">
+          <option value="v1">Vùng 1</option>
+          <option value="v2">Vùng 2</option>
+        </select>
+        <button class="btn-refresh-fuel" onclick="refreshFuelPrices(false)">🔄 Cập nhật giá</button>
+      </div>
+    </div>
+    <div class="fuel-price-grid" id="fuelPriceGrid"></div>
+    <div class="fuel-price-foot" id="fuelPriceUpdatedLabel"></div>
+  </div>
+
   <div class="fuel-stats">
     <div class="fuel-stat-card">
       <span>Tiêu hao TB</span>
@@ -571,7 +606,7 @@
       <label>Dán link Google Apps Script (Web App URL)</label>
       <input type="url" id="googleWebhookInput" placeholder="https://script.google.com/macros/s/.../exec" />
       <div class="form-hint">
-        Sử dụng chung tài khoản Google trên nhiều thiết bị: chỉ cần dán cùng 1 link này ở máy mới, mọi thông tin xe & lịch sử sẽ tự động đồng bộ qua Google Drive.
+        Dùng chung link này để tự động đồng bộ dữ liệu xe qua Google Drive, tạo thông báo trên Google Lịch và tự động cập nhật giá xăng mới nhất.
       </div>
     </div>
 
@@ -721,10 +756,25 @@
   </div>
 </div>
 
-<!-- Modal Ghi Nhận Đổ Xăng -->
+<!-- Modal Ghi Nhận Đổ Xăng (Có chọn loại xăng & tự tính tiền/lít) -->
 <div class="modal" id="fuelModal">
   <div class="modal-content">
     <h2>⛽ Ghi nhận đổ xăng</h2>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Loại xăng</label>
+        <select id="fFuelType" onchange="onFuelTypeOrPriceChange()">
+          <option value="E10 RON 95-V">Xăng E10 RON 95-V</option>
+          <option value="E10 RON 95-III" selected>Xăng E10 RON 95-III</option>
+          <option value="E5 RON 92-II">Xăng E5 RON 92-II</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Đơn giá áp dụng (đ/L)</label>
+        <input type="text" id="fUnitPrice" class="price-input" inputmode="numeric" oninput="formatPriceInput(this); recalcFuelFromPrice()" />
+      </div>
+    </div>
+
     <div class="form-row">
       <div class="form-group">
         <label>Số ODO hiện tại (km)</label>
@@ -738,11 +788,11 @@
     <div class="form-row">
       <div class="form-group">
         <label>Số tiền đổ (VNĐ)</label>
-        <input type="text" id="fPrice" class="price-input" inputmode="numeric" placeholder="VD: 85.000" oninput="formatPriceInput(this)" />
+        <input type="text" id="fPrice" class="price-input" inputmode="numeric" placeholder="VD: 85.000" oninput="formatPriceInput(this); recalcFuelFromPrice()" />
       </div>
       <div class="form-group">
-        <label>Số lít xăng (Lít)</label>
-        <input type="number" step="0.01" id="fLiters" inputmode="decimal" placeholder="VD: 3.85" />
+        <label>Số lít xăng (Tự tính / Nhập)</label>
+        <input type="number" step="0.01" id="fLiters" inputmode="decimal" placeholder="VD: 4.57" oninput="recalcFuelFromLiters()" />
       </div>
     </div>
     <div class="form-group">
@@ -956,6 +1006,20 @@
     return n.includes('vệ sinh') || n.includes('dưỡng sên') || n.includes('tăng sên') || n.includes('tra dầu');
   }
 
+  // Bảng giá xăng Petrolimex chuẩn (cập nhật 03/12/2026) làm giá mặc định, tự cập nhật khi có mạng
+  const DEFAULT_FUEL_PRICES = {
+    v1: {
+      'E10 RON 95-V': 20880,
+      'E10 RON 95-III': 18580,
+      'E5 RON 92-II': 17840
+    },
+    v2: {
+      'E10 RON 95-V': 21290,
+      'E10 RON 95-III': 18950,
+      'E5 RON 92-II': 18190
+    }
+  };
+
   const TEMPLATES = {
     sport: (odo) => {
       const today = getTodayInputDate();
@@ -1034,6 +1098,10 @@
     autoPushGoogleCal: false,
     pushedKeys: {},
     lastCloudSync: '',
+    fuelRegion: 'v1',
+    fuelPrices: JSON.parse(JSON.stringify(DEFAULT_FUEL_PRICES)),
+    fuelPriceUpdatedAt: '03/12/2026 15:00',
+    lastPreferredFuelType: 'E10 RON 95-III',
     updatedAt: 0,
     vehicles: [
       {
@@ -1053,6 +1121,11 @@
 
   if (!appData.pushedKeys) appData.pushedKeys = {};
   if (typeof appData.autoCloudBackup === 'undefined') appData.autoCloudBackup = true;
+  if (!appData.fuelRegion) appData.fuelRegion = 'v1';
+  if (!appData.fuelPrices || !appData.fuelPrices.v1) appData.fuelPrices = JSON.parse(JSON.stringify(DEFAULT_FUEL_PRICES));
+  if (!appData.fuelPriceUpdatedAt) appData.fuelPriceUpdatedAt = '03/12/2026 15:00';
+  if (!appData.lastPreferredFuelType) appData.lastPreferredFuelType = 'E10 RON 95-III';
+
   appData.vehicles.forEach(v => {
     if (!v.fuelLogs) v.fuelLogs = [];
     if (!v.type) v.type = 'sport';
@@ -1105,6 +1178,8 @@
         activeVehicleId: appData.activeVehicleId,
         vehicles: appData.vehicles,
         pushedKeys: appData.pushedKeys,
+        fuelRegion: appData.fuelRegion,
+        lastPreferredFuelType: appData.lastPreferredFuelType,
         updatedAt: appData.updatedAt || Date.now()
       };
       await fetch(appData.googleWebhookUrl, {
@@ -1140,6 +1215,8 @@
         appData.vehicles = json.data.vehicles;
         appData.activeVehicleId = json.data.activeVehicleId || appData.vehicles[0].id;
         if (json.data.pushedKeys) appData.pushedKeys = json.data.pushedKeys;
+        if (json.data.fuelRegion) appData.fuelRegion = json.data.fuelRegion;
+        if (json.data.lastPreferredFuelType) appData.lastPreferredFuelType = json.data.lastPreferredFuelType;
         appData.updatedAt = cloudUpdated;
         appData.lastCloudSync = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + getTodayInputDate();
         SafeStorage.setItem('moto_multi_v4', JSON.stringify(appData));
@@ -1152,6 +1229,44 @@
     } catch (e) {
       if (!silent) alert('Không tải được dữ liệu. Hãy đảm bảo bạn đã triển khai phiên bản mới cho Google Apps Script (hàm doGet).');
     }
+  }
+
+  // --- Tự động cập nhật giá xăng Petrolimex ---
+  async function refreshFuelPrices(silent = false) {
+    if (!appData.googleWebhookUrl) {
+      if (!silent) {
+        showToast('ℹ️ Đang dùng bảng giá niêm yết mới nhất (kỳ 03/12/2026)');
+      }
+      return;
+    }
+    try {
+      if (!silent) showToast('⏳ Đang cập nhật giá xăng Petrolimex mới nhất...');
+      const sep = appData.googleWebhookUrl.includes('?') ? '&' : '?';
+      const res = await fetch(`${appData.googleWebhookUrl}${sep}action=fuel_price`, { method: 'GET' });
+      const json = await res.json();
+      if (json.status === 'ok' && json.prices && json.prices.v1) {
+        appData.fuelPrices = json.prices;
+        appData.fuelPriceUpdatedAt = json.updatedAt || getTodayInputDate();
+        SafeStorage.setItem('moto_multi_v4', JSON.stringify(appData));
+        render();
+        if (!silent) showToast(`✅ Đã cập nhật giá xăng mới nhất (${appData.fuelPriceUpdatedAt})!`);
+      } else if (!silent) {
+        showToast('✅ Giá xăng hiện tại đang ở mức mới nhất.');
+      }
+    } catch (e) {
+      if (!silent) showToast('ℹ️ Đang dùng bảng giá xăng đã lưu trên máy.');
+    }
+  }
+
+  function changeFuelRegion() {
+    appData.fuelRegion = document.getElementById('fuelRegionSelect').value;
+    saveAppData(true);
+  }
+
+  function getCurrentFuelUnitPrice(fuelType) {
+    const region = appData.fuelRegion || 'v1';
+    const table = (appData.fuelPrices && appData.fuelPrices[region]) || DEFAULT_FUEL_PRICES[region];
+    return table[fuelType] || DEFAULT_FUEL_PRICES[region][fuelType] || 18580;
   }
 
   function updateCloudSyncLabel() {
@@ -1188,6 +1303,7 @@
       } else {
         pushBackupToCloud(false);
       }
+      refreshFuelPrices(true);
     } else {
       showToast('✅ Đã lưu cấu hình đồng bộ!');
     }
@@ -1260,16 +1376,23 @@
     return appData.vehicles.find(v => v.id === appData.activeVehicleId) || appData.vehicles[0];
   }
 
+  // Tính trung bình ODO giữa 2 lần nhập ODO gần nhất (bỏ qua các mốc trùng ngày)
   function getVehicleOdoStats(vehicle) {
-    const logs = [...(vehicle.odoLogs || [])].sort((a, b) => a.date.localeCompare(b.date) || a.odo - b.odo);
+    const sortedAll = [...(vehicle.odoLogs || [])].sort((a, b) => a.date.localeCompare(b.date) || a.odo - b.odo);
+    const byDateMap = new Map();
+    sortedAll.forEach(item => {
+      byDateMap.set(item.date, item);
+    });
+    const uniqueDayLogs = Array.from(byDateMap.values());
+
     let calculatedAvg = null;
     let spanDays = 0;
     let spanKm = 0;
     let pairIds = [];
 
-    if (logs.length >= 2) {
-      const prev = logs[logs.length - 2];
-      const last = logs[logs.length - 1];
+    if (uniqueDayLogs.length >= 2) {
+      const prev = uniqueDayLogs[uniqueDayLogs.length - 2];
+      const last = uniqueDayLogs[uniqueDayLogs.length - 1];
       const msPerDay = 24 * 60 * 60 * 1000;
       spanDays = Math.round((isoDateToMidnightMs(last.date) - isoDateToMidnightMs(prev.date)) / msPerDay);
       spanKm = last.odo - prev.odo;
@@ -1285,7 +1408,7 @@
       : (vehicle.dailyKm || 0);
 
     return {
-      logs,
+      logs: sortedAll,
       calculatedAvg,
       spanDays,
       spanKm,
@@ -1627,9 +1750,40 @@
     showToast(`↩️ Đã lùi mốc về ${p.lastOdo.toLocaleString()} km`);
   }
 
+  // --- Fuel Modal & Auto Price Calculation ---
+  function onFuelTypeOrPriceChange() {
+    const fuelType = document.getElementById('fFuelType').value;
+    const unitPrice = getCurrentFuelUnitPrice(fuelType);
+    document.getElementById('fUnitPrice').value = formatNumberDots(unitPrice);
+    recalcFuelFromPrice();
+  }
+
+  function recalcFuelFromPrice() {
+    const unitPrice = parseNumberDots(document.getElementById('fUnitPrice').value);
+    const totalMoney = parseNumberDots(document.getElementById('fPrice').value);
+    if (unitPrice > 0 && totalMoney > 0) {
+      const liters = totalMoney / unitPrice;
+      document.getElementById('fLiters').value = liters.toFixed(2);
+    }
+  }
+
+  function recalcFuelFromLiters() {
+    const unitPrice = parseNumberDots(document.getElementById('fUnitPrice').value);
+    const liters = parseFloat(document.getElementById('fLiters').value) || 0;
+    if (unitPrice > 0 && liters > 0) {
+      const totalMoney = Math.round(liters * unitPrice);
+      document.getElementById('fPrice').value = formatNumberDots(totalMoney);
+    }
+  }
+
   function openFuelModal() {
     const v = getActiveVehicle();
     const est = getCurrentEstimatedOdo(v);
+    const fuelTypeEl = document.getElementById('fFuelType');
+    fuelTypeEl.value = appData.lastPreferredFuelType || 'E10 RON 95-III';
+
+    const unitPrice = getCurrentFuelUnitPrice(fuelTypeEl.value);
+    document.getElementById('fUnitPrice').value = formatNumberDots(unitPrice);
     document.getElementById('fOdo').value = est.currentOdo;
     document.getElementById('fDate').value = getTodayInputDate();
     document.getElementById('fPrice').value = '';
@@ -1640,6 +1794,8 @@
 
   function saveFuelLog() {
     const v = getActiveVehicle();
+    const fuelType = document.getElementById('fFuelType').value;
+    const unitPrice = parseNumberDots(document.getElementById('fUnitPrice').value);
     const odo = Math.max(0, parseInt(document.getElementById('fOdo').value, 10) || 0);
     const date = document.getElementById('fDate').value || getTodayInputDate();
     const price = parseNumberDots(document.getElementById('fPrice').value);
@@ -1648,7 +1804,8 @@
 
     if (price <= 0 && liters <= 0) return alert('Vui lòng nhập số tiền hoặc số lít xăng!');
 
-    v.fuelLogs.push({ id: 'f_' + Date.now(), odo, date, price, liters, fullTank });
+    appData.lastPreferredFuelType = fuelType;
+    v.fuelLogs.push({ id: 'f_' + Date.now(), fuelType, unitPrice, odo, date, price, liters, fullTank });
     const est = getCurrentEstimatedOdo(v);
     if (odo >= est.currentOdo || odo > v.baseOdo) {
       recordOdoPoint(v, odo, date);
@@ -2369,6 +2526,19 @@
   }
 
   function renderFuelView(v) {
+    const region = appData.fuelRegion || 'v1';
+    document.getElementById('fuelRegionSelect').value = region;
+    const pTable = (appData.fuelPrices && appData.fuelPrices[region]) || DEFAULT_FUEL_PRICES[region];
+    const fuelTypes = ['E10 RON 95-V', 'E10 RON 95-III', 'E5 RON 92-II'];
+
+    document.getElementById('fuelPriceGrid').innerHTML = fuelTypes.map(ft => `
+      <div class="fuel-price-chip">
+        <span>${ft}</span>
+        <strong>${formatNumberDots(pTable[ft])} đ/L</strong>
+      </div>
+    `).join('');
+    document.getElementById('fuelPriceUpdatedLabel').innerText = `Cập nhật giá Petrolimex: ${appData.fuelPriceUpdatedAt}`;
+
     const logs = [...(v.fuelLogs || [])].sort((a, b) => b.odo - a.odo);
     const totalMoney = logs.reduce((s, x) => s + (Number(x.price) || 0), 0);
     document.getElementById('fuelTotalMoney').innerText = (formatNumberDots(totalMoney) || '0') + ' đ';
@@ -2406,8 +2576,12 @@
       const effBadge = f.kmPerLiter
         ? `<span class="fuel-eff">⛽ ${f.kmPerLiter.toFixed(1)} km/L (+${f.tripKm} km)</span>`
         : `<span style="font-size:11.5px; color:#64748b;">${f.fullTank ? 'Mốc khởi đầu' : 'Đổ lẻ'}</span>`;
+      const fuelTypeTag = f.fuelType
+        ? `<span class="fuel-type-tag">⛽ ${f.fuelType}${f.unitPrice ? ` (${formatNumberDots(f.unitPrice)} đ/L)` : ''}</span>`
+        : '';
       return `
         <div class="fuel-card">
+          ${fuelTypeTag}
           <div class="fuel-top">
             <strong style="font-size:15px;">${(formatNumberDots(f.price) || '0')} đ ${f.liters > 0 ? `(${f.liters} L)` : ''}</strong>
             ${effBadge}
@@ -2422,8 +2596,9 @@
   }
 
   render();
-  if (appData.googleWebhookUrl && appData.autoCloudBackup) {
-    pullBackupFromCloud(true);
+  if (appData.googleWebhookUrl) {
+    if (appData.autoCloudBackup) pullBackupFromCloud(true);
+    refreshFuelPrices(true);
   }
 </script>
 </body>
